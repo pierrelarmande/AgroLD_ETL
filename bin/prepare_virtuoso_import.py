@@ -200,7 +200,7 @@ def populate(graphs, out_dir):
         os.makedirs(graph_dir, exist_ok=True)
         for path in paths:
             link = os.path.join(graph_dir, os.path.basename(path))
-            target = os.path.abspath(path)
+            target = os.path.realpath(path)
             if os.path.islink(link):
                 if os.readlink(link) == target:
                     continue
