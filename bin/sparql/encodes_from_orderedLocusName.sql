@@ -1,5 +1,6 @@
--- Materializes <gene> agrold_vocabulary:encodes <protein>, joining data two
--- other converters already produce -- no new RDF source, just a SPARQL
+-- Materializes <gene> sio:SIO_010078 <protein> (SIO's "encodes", already used
+-- elsewhere in this graph, e.g. riceKB/oryzaBaseParser.py:220), joining data
+-- two other converters already produce -- no new RDF source, just a SPARQL
 -- INSERT/WHERE over what's already loaded:
 --   - riceKB/uniprotToRDF.py emits <protein> agrold_vocabulary:orderedLocusName
 --     "<symbol>" for every UniProt OrderedLocusNames entry.
@@ -31,8 +32,9 @@
 SPARQL
 PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX agrold_vocabulary: <http://purl.agrold.org/vocabulary/>
+PREFIX sio: <http://semanticscience.org/resource/>
 INSERT {
-  GRAPH ?g { ?gene agrold_vocabulary:encodes ?protein . }
+  GRAPH ?g { ?gene sio:SIO_010078 ?protein . }
 }
 WHERE {
   GRAPH ?g {
