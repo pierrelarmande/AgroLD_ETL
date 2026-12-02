@@ -38,8 +38,8 @@ INSERT {
 }
 WHERE {
   GRAPH ?g {
-    ?gene a agrold_vocabulary:Gene ;
-          dcterms:identifier ?stableId .
+    ?gene a agrold_vocabulary:Gene .
+    ?gene dcterms:identifier ?stableId .
     ?protein agrold_vocabulary:orderedLocusName ?symbol .
     FILTER(STRSTARTS(STR(?g), "http://purl.agrold.org/graph/species/"))
     FILTER(UCASE(?stableId) = UCASE(?symbol))
