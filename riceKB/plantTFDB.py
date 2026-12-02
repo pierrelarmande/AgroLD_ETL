@@ -68,7 +68,7 @@ def RDFConverter(ds, output_file, taxon_id):
             fam_list.append(family_name)
         else:
             buffer += "<" + base_resource_uri + "gene_family/" + records[2] + ">" + "\t" + obo_ns + "RO_0002351" + "\t" + \
-                      ensembl_protein_ns + records[0] + ".\n"
+                      ensembl_protein_ns + records[0] + " .\n"
             buffer += "<" + base_resource_uri + "gene_family/" + records[2] + ">" + "\t" + obo_ns + "RO_0002351" + "\t" + \
                       base_resource_ns + records[1] + " .\n"
                 # mRNA uri isMemberOf family uri
