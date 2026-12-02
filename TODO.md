@@ -66,3 +66,18 @@ conformance. A plain SPARQL CONSTRUCT/INSERT needs no such support and does the 
 ### To do
 
 (nothing outstanding for this task)
+
+## Load agrold_schema.ttl into Virtuoso
+
+`bin/prepare_virtuoso_import.py`'s `GENERIC_DATASETS` has no entry for `agrold_schema.ttl`, so the
+AgroLD vocabulary/ontology itself (its `owl:Class`/`owl:ObjectProperty` declarations, labels, etc.) --
+as opposed to the instance data that *uses* that vocabulary, which loads fine -- never gets loaded
+into Virtuoso. Not blocking anything found so far (e.g. `encodes_from_orderedLocusName.sql`'s
+`?gene a agrold_vocabulary:Gene` matches fine, since instance data is typed independently of whether
+the class itself is declared), but worth fixing so the ontology is queryable (echoes the legacy
+load's `http://purl.agrold.org/graph/agrold.schema` graph, seen in `DB.DBA.load_list` leftovers from
+before the 2026-11/12 full reload).
+
+- [ ] Add `"agrold_schema.ttl": "agrold.schema"` to `GENERIC_DATASETS`, re-run
+  `bin/prepare_virtuoso_import.py`, and load just that one graph (`ld_dir` + `rdf_loader_run()`) --
+  no need to touch anything already loaded.
