@@ -100,6 +100,12 @@ def RDFRegulate(ds, regulation_rdf):
     print("************* RDF conversion begins***********\n")
     rdf_writer.write(str(getRDFHeaders()))
     for records in ds.to_numpy():
+        if len(records) < 3:
+            # PlantRegMap has no regulation network for some species -- its
+            # merged file then has one short/empty line instead of the usual
+            # tab-separated triples, with nothing to link here.
+            print(f"Warning: skipping malformed regulation record (expected 3 columns, got {len(records)}): {records}")
+            continue
         buffer = ''
         buffer += "<" + base_resource_uri + records[0] + ">"
         buffer += "\t" + obo_ns + "RO_0002211" + "\t" + "<" + base_resource_uri + records[2] + ">" + " .\n"
