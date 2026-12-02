@@ -29,8 +29,10 @@ store: both literals already exist in the data once loaded --
 A `SPARQL CONSTRUCT ... INSERT` run once both datasets are loaded, joining the two literals
 case-insensitively, materializes:
 ```
-?gene agrold_vocabulary:encodes ?protein .
+?gene sio:SIO_010078 ?protein .
 ```
+(SIO's "encodes" -- reused instead of a new `agrold_vocabulary:encodes` term, since
+`riceKB/oryzaBaseParser.py:220` already uses `sio:SIO_010078` for this same relation.)
 (Considered a SHACL-AF rule (`sh:SPARQLRule`) for this instead of a plain CONSTRUCT -- not pursuing
 it: SHACL-AF ("rules", as opposed to SHACL Core validation) is an optional extension, and it's not
 confirmed the target Virtuoso instance executes/materializes SHACL rules rather than only validating
@@ -49,7 +51,18 @@ conformance. A plain SPARQL CONSTRUCT/INSERT needs no such support and does the 
   `bin/prepare_virtuoso_import.py`'s `load.sql` has fully loaded both the species and uniprot
   graphs. Not a Snakemake rule: it needs both datasets already loaded together in Virtuoso.
 
+- [x] `bin/sparql/encodes_from_orderedLocusName.sql`: switched the materialized predicate from a new
+  `agrold_vocabulary:encodes` to the already-used `sio:SIO_010078` (see Decision above), and rewrote
+  the `WHERE` clause to avoid the Turtle `;` predicate-list shorthand -- `isql <file.sql` doesn't
+  track SPARQL's own brace nesting and mistook it for its own statement terminator.
+- [x] Ran it for real after the full 2026-12 reload (616M+ quads, 781/781 files, 0 load errors) and
+  sanity-checked the result: 87,108 `sio:SIO_010078` triples total, concentrated in rice (taxon
+  39947: 40,903) and Arabidopsis (taxon 3702: 46,188) -- the two species this task's empirical check
+  above was run against -- plus a handful (1-10) in four other species. Matches expectations: UniProt's
+  `OrderedLocusNames` is only systematically populated for genomes with a standardized locus-naming
+  convention, not most other plant species here. Spot-checked pairs (e.g. `Os12g0638400` ->
+  `A0A0P0YD45`) look correct.
+
 ### To do
 
-- [ ] Run it for real once a full load exists, and sanity-check the result (e.g. count
-  `agrold_vocabulary:encodes` triples per species graph, spot-check a handful of pairs).
+(nothing outstanding for this task)
