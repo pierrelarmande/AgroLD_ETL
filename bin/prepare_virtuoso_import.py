@@ -77,7 +77,11 @@ GENERIC_DATASETS = {
     "to.owl": "to",
 }
 
-RICE_DATASETS = {"oryzabase_genes.ttl", "reference_oryzabase.ttl", "qtaro_genes.ttl", "qtaro_qtl.ttl"}
+RICE_DATASETS = {
+    "oryzabase_genes.ttl", "reference_oryzabase.ttl", "qtaro_genes.ttl", "qtaro_qtl.ttl",
+    "ricenet_gold_standard.ttl", "ricenet_coexpression.ttl", "ricenet_ppi.ttl",
+    "ricenet_phylogenetic.ttl", "ricenet_gene_neighborhood.ttl",
+}
 
 UNIPROT_RE = re.compile(r"^uniprot_(?P<taxon>\d+)_(?:sprot|trembl)\..+\.ttl$")
 PLANTTFDB_RE = re.compile(r"^planttfdb_(?P<species>.+?)(?:_regulation)?\.ttl$")

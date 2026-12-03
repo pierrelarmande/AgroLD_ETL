@@ -97,6 +97,18 @@ UNIPROT_BANKS = ["sprot", "trembl"]
 UNIPROT_TAXA = sorted(set(AGROLD_TAXON_ID.values()))
 
 
+# RiceNet v2's downloadable network files (config["ricenet"]), one rule per
+# file -- same no-stable-URL, placed-by-hand situation as interpro/oryzabase
+# below. (rule_name, riceKB/riceNetV2.py subcommand, config.yaml entry).
+RICENET_RULES = [
+    ("ricenet_gold_standard", "gold-standard", "gold_standard"),
+    ("ricenet_coexpression", "coexpression", "coexpression"),
+    ("ricenet_ppi", "ppi", "ppi"),
+    ("ricenet_phylogenetic", "phylogenetic", "phylogenetic"),
+    ("ricenet_gene_neighborhood", "gene-neighborhood", "gene_neighborhood"),
+]
+
+
 rule all:
     input:
         f"{OUTPUT_DIR}/interpro.ttl",
@@ -104,6 +116,7 @@ rule all:
         f"{OUTPUT_DIR}/reference_oryzabase.ttl",
         f"{OUTPUT_DIR}/qtaro_genes.ttl",
         f"{OUTPUT_DIR}/qtaro_qtl.ttl",
+        [f"{OUTPUT_DIR}/{rule_name}.ttl" for rule_name, _, _ in RICENET_RULES],
         expand(f"{OUTPUT_DIR}/planttfdb_{{species}}.ttl", species=PLANTTFDB_SPECIES),
         expand(f"{OUTPUT_DIR}/planttfdb_{{species}}_regulation.ttl", species=PLANTTFDB_SPECIES),
         expand(f"{OUTPUT_DIR}/stringdb_{{species}}.ttl", species=STRINGDB_SPECIES),
@@ -262,6 +275,19 @@ rule qtaro_qtl:
         temp(f"{OUTPUT_DIR}/qtaro_qtl.raw.ttl"),
     shell:
         "python3 riceKB/qtaroModel.py qtl {input} {output}"
+
+
+# RiceNet v2's downloadable network files -- RICENET_RULES is defined near
+# UNIPROT_TAXA above (rule all needs it too).
+for rule_name, command, config_key in RICENET_RULES:
+    rule:
+        name: rule_name
+        input:
+            config["ricenet"][config_key],
+        output:
+            temp(f"{OUTPUT_DIR}/{rule_name}.raw.ttl"),
+        shell:
+            f"python3 riceKB/riceNetV2.py {command} {{input}} {{output}}"
 
 
 rule download_planttfdb:

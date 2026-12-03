@@ -32,6 +32,16 @@ qtaro:
   gene_export: "data/qtaro/qtaro_gene.csv"
   qtl_export: "data/qtaro/qtaro_qtl.csv"
 
+ricenet:
+  # RiceNet v2's downloadable network files
+  # (https://www.inetbio.org/ricenet/downloadnetwork.php) -- no stable URL,
+  # downloaded by hand like interpro/oryzabase above.
+  gold_standard: "data/ricenet/RiceNet_GS.txt"
+  coexpression: "data/ricenet/OS-CX.txt"
+  ppi: "data/ricenet/OS-LC.txt"
+  phylogenetic: "data/ricenet/OS-PG.txt"
+  gene_neighborhood: "data/ricenet/OS-GN.txt"
+
 rapdb_msu:
   # RAP-DB's RAP<->MSU gene id cross-reference
   # (https://rapdb.dna.naro.go.jp/download/archive/), dated like oryzabase
