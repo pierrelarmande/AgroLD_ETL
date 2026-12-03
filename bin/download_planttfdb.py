@@ -64,6 +64,9 @@ def load_species_list(species_file):
 # is the IRGSP assembly, i.e. japonica.
 LATIN_NAME_OVERRIDES = {
     "oryza_sativa": "Oryza sativa subsp. japonica",
+    # AgroLD's own name for the Indica Group (taxon 39946, species_agrold.yaml)
+    # -- genus+epithet would read this as "Oryza indica", a different species.
+    "oryza_indica": "Oryza sativa subsp. indica",
 }
 
 
