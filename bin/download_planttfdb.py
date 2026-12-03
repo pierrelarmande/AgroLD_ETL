@@ -56,14 +56,28 @@ def load_species_list(species_file):
         return yaml.safe_load(f)["species"]
 
 
+# Species PlantTFDB/PlantRegMap list under a latin name the simple
+# genus+epithet rule below can't produce, keyed by AgroLD/Ensembl production
+# name. Confirmed on https://planttfdb.gao-lab.org/download.php: rice has no
+# plain "Oryza sativa" row, only subspecies-specific ones ("Oryza sativa
+# subsp. indica", "... subsp. japonica") -- AgroLD/Ensembl's "oryza_sativa"
+# is the IRGSP assembly, i.e. japonica.
+LATIN_NAME_OVERRIDES = {
+    "oryza_sativa": "Oryza sativa subsp. japonica",
+}
+
+
 def production_name_to_latin(name):
     """arabidopsis_thaliana -> Arabidopsis thaliana
 
-    Only handles the common two-word case; production names with an assembly
-    suffix (e.g. gossypium_raimondii_gca025698545v1rs) won't match anything
-    on PlantTFDB and are reported as skipped, not an error -- PlantTFDB
-    doesn't cover every AgroLD species.
+    Only handles the common two-word case (after LATIN_NAME_OVERRIDES);
+    production names with an assembly suffix (e.g.
+    gossypium_raimondii_gca025698545v1rs) won't match anything on PlantTFDB
+    and are reported as skipped, not an error -- PlantTFDB doesn't cover
+    every AgroLD species.
     """
+    if name in LATIN_NAME_OVERRIDES:
+        return LATIN_NAME_OVERRIDES[name]
     genus, _, epithet = name.partition("_")
     return f"{genus.capitalize()} {epithet}"
 
