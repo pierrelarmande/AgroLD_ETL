@@ -397,7 +397,7 @@ def upToRDF(up_files, rdf_out_dir,taxon_id,bank_name):  # , output_file
                                             continue
                                         rdf_buffer += "\t" + skos_ns + "altSymbol" + "\t" + '"%s"' % (
                                             locus) + " ;\n"
-                                        rdf_buffer += "\t" + base_vocab_ns + "orderedLocusName" + "\t" + '"%s"' % (
+                                        rdf_buffer += "\t" + "<" + up_core_uri + "/locusName>" + "\t" + '"%s"' % (
                                             locus) + " ;\n"
                                         gene_buffer +=  prim_accession + "\t"  +  locus + "\n"
                             if entry_dic.get('ORFNames'):

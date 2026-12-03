@@ -168,8 +168,20 @@
 ###  http://purl.obolibrary.org/obo/SO_0000857
 
 <http://purl.obolibrary.org/obo/SO_0000857> rdf:type owl:ObjectProperty ;
-                                                 
+
                                                  owl:equivalentProperty <http://purl.agrold.org/vocabulary/homologous>.
+
+###  http://purl.obolibrary.org/obo/RO_0002220
+
+<http://purl.obolibrary.org/obo/RO_0002220> rdf:type owl:ObjectProperty ;
+
+                                                 owl:equivalentProperty <http://purl.agrold.org/vocabulary/isAdjacentTo> .
+
+###  http://purl.agrold.org/vocabulary/isAdjacentTo
+
+<http://purl.agrold.org/vocabulary/isAdjacentTo> rdf:type owl:ObjectProperty ;
+
+                                                 rdfs:label "is adjacent to" .
 
 ###  http://semanticscience.org/resource/SIO_010078
 
@@ -243,10 +255,16 @@
 ### <http://purl.agrold.org/vocabulary/proteinProteinInteraction>
 
 <http://purl.agrold.org/vocabulary/proteinProteinInteraction> rdf:type owl:ObjectProperty ;
-                                                      
+
                                                       rdfs:label "protein-protein interaction" .
 
-###    http://purl.obolibrary.org/obo/RO_0002328                                                    
+### <http://purl.agrold.org/vocabulary/associationTarget>
+
+<http://purl.agrold.org/vocabulary/associationTarget> rdf:type owl:ObjectProperty ;
+
+                                                      rdfs:label "association target" .
+
+###    http://purl.obolibrary.org/obo/RO_0002328
 <http://purl.obolibrary.org/obo/RO_0002328> rdf:type owl:ObjectProperty ;
                                             
                                             owl:equivalentProperty <http://purl.agrold.org/vocabulary/functionallyRelatedTo>.
@@ -812,8 +830,16 @@
 ###  http://purl.agrold.org/vocabulary/has_score
 
 <http://purl.agrold.org/vocabulary/has_score> rdf:type owl:DatatypeProperty ;
-                                                       
+
                                                        rdfs:label "has score" .
+
+
+
+###  http://purl.agrold.org/vocabulary/associationValue
+
+<http://purl.agrold.org/vocabulary/associationValue> rdf:type owl:DatatypeProperty ;
+
+                                                       rdfs:label "association value" .
 
 
 
@@ -1234,8 +1260,16 @@
 ###  http://purl.agrold.org/vocabulary/Gene
 
 <http://purl.agrold.org/vocabulary/Gene> rdf:type owl:Class ;
-                                                
+
                                                 rdfs:label "Gene"^^xsd:string .
+
+
+
+###  http://purl.agrold.org/vocabulary/Transcription_Factor
+
+<http://purl.agrold.org/vocabulary/Transcription_Factor> rdf:type owl:Class ;
+
+                                                rdfs:label "Transcription Factor"^^xsd:string .
 
 
 

@@ -23,8 +23,10 @@ Instead of a new Python script joining against a TSV, do this with SPARQL direct
 store: both literals already exist in the data once loaded --
 - `ensembl_rdf` already emits `<gene> dcterms:identifier "<stable_id>"` on every gene
   (`ensembl_rdf/rdf_converter_ensembl_db.py:349`)
-- `riceKB/uniprotToRDF.py` already emits `<protein> agrold_vocabulary:orderedLocusName "<symbol>"`
-  on every protein (fixed below)
+- `riceKB/uniprotToRDF.py` emits `<protein> up_core:locusName "<symbol>"` on every protein --
+  UniProt's own core vocabulary (`http://purl.uniprot.org/core/`), not a new AgroLD term, since
+  this is UniProt-sourced data (fixed below; originally emitted as `agrold_vocabulary:orderedLocusName`,
+  changed after the schema audit below found that name was never AgroLD's to begin with)
 
 A `SPARQL CONSTRUCT ... INSERT` run once both datasets are loaded, joining the two literals
 case-insensitively, materializes:
@@ -65,7 +67,12 @@ conformance. A plain SPARQL CONSTRUCT/INSERT needs no such support and does the 
 
 ### To do
 
-(nothing outstanding for this task)
+- [ ] `riceKB/uniprotToRDF.py` was changed (schema audit below) to emit `up_core:locusName` instead
+  of `agrold_vocabulary:orderedLocusName` -- the already-loaded uniprot graphs still have the old
+  property, so `encodes_from_orderedLocusName.sql` (now querying `up_core:locusName`) finds nothing
+  until uniprot is regenerated and reloaded. Not urgent (the 87,108 triples above are already in the
+  store), but re-run this script once that reload happens, to pick up the same ~5% new matches as
+  before under the corrected property name.
 
 ## Load agrold_schema.ttl into Virtuoso
 

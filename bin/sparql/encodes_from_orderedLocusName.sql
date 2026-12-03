@@ -2,8 +2,9 @@
 -- elsewhere in this graph, e.g. riceKB/oryzaBaseParser.py:220), joining data
 -- two other converters already produce -- no new RDF source, just a SPARQL
 -- INSERT/WHERE over what's already loaded:
---   - riceKB/uniprotToRDF.py emits <protein> agrold_vocabulary:orderedLocusName
---     "<symbol>" for every UniProt OrderedLocusNames entry.
+--   - riceKB/uniprotToRDF.py emits <protein> up_core:locusName "<symbol>"
+--     (UniProt's own core vocabulary, not a new AgroLD term) for every
+--     UniProt OrderedLocusNames entry.
 --   - ensembl_rdf/rdf_converter_ensembl_db.py's rdfize_gene() emits
 --     <gene> dcterms:identifier "<stable_id>" for every gene (line 349).
 -- The UniProt symbol is (case-insensitively) the real Ensembl gene
@@ -33,6 +34,7 @@ SPARQL
 PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX agrold_vocabulary: <http://purl.agrold.org/vocabulary/>
 PREFIX sio: <http://semanticscience.org/resource/>
+PREFIX up_core: <http://purl.uniprot.org/core/>
 INSERT {
   GRAPH ?g { ?gene sio:SIO_010078 ?protein . }
 }
@@ -40,7 +42,7 @@ WHERE {
   GRAPH ?g {
     ?gene a agrold_vocabulary:Gene .
     ?gene dcterms:identifier ?stableId .
-    ?protein agrold_vocabulary:orderedLocusName ?symbol .
+    ?protein up_core:locusName ?symbol .
     FILTER(STRSTARTS(STR(?g), "http://purl.agrold.org/graph/species/"))
     FILTER(UCASE(?stableId) = UCASE(?symbol))
   }
