@@ -75,6 +75,7 @@ GENERIC_DATASETS = {
     "ro.owl": "ro",
     "so.owl": "so",
     "to.owl": "to",
+    "agrold_schema.owl": "agrold.schema",
 }
 
 RICE_DATASETS = {

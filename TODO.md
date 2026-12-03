@@ -69,8 +69,8 @@ conformance. A plain SPARQL CONSTRUCT/INSERT needs no such support and does the 
 
 ## Load agrold_schema.ttl into Virtuoso
 
-`bin/prepare_virtuoso_import.py`'s `GENERIC_DATASETS` has no entry for `agrold_schema.ttl`, so the
-AgroLD vocabulary/ontology itself (its `owl:Class`/`owl:ObjectProperty` declarations, labels, etc.) --
+`bin/prepare_virtuoso_import.py`'s `GENERIC_DATASETS` has no entry for the AgroLD schema, so the
+vocabulary/ontology itself (its `owl:Class`/`owl:ObjectProperty` declarations, labels, etc.) --
 as opposed to the instance data that *uses* that vocabulary, which loads fine -- never gets loaded
 into Virtuoso. Not blocking anything found so far (e.g. `encodes_from_orderedLocusName.sql`'s
 `?gene a agrold_vocabulary:Gene` matches fine, since instance data is typed independently of whether
@@ -78,6 +78,14 @@ the class itself is declared), but worth fixing so the ontology is queryable (ec
 load's `http://purl.agrold.org/graph/agrold.schema` graph, seen in `DB.DBA.load_list` leftovers from
 before the 2026-11/12 full reload).
 
-- [ ] Add `"agrold_schema.ttl": "agrold.schema"` to `GENERIC_DATASETS`, re-run
-  `bin/prepare_virtuoso_import.py`, and load just that one graph (`ld_dir` + `rdf_loader_run()`) --
-  no need to touch anything already loaded.
+The actual source is `model/agrold_schema.owl` -- Turtle syntax despite the `.owl` extension
+(confirmed: its declarations are already under the live `http://purl.agrold.org/vocabulary/`
+namespace, e.g. `Gene` as `rdfs:domain`, not some stale namespace), same as this pipeline's other
+`*.owl` entries (`go.owl`, `pato.owl`, ...) which also aren't RDF/XML and already load fine --
+Virtuoso's loader sniffs content over trusting the extension.
+
+- [x] Added `"agrold_schema.owl": "agrold.schema"` to `GENERIC_DATASETS`.
+- [ ] `model/agrold_schema.owl` lives under `model/`, not `config["output_dir"]` --
+  `collect_agrold_etl_files()` only scans the latter, so it still needs to be copied/symlinked into
+  `output_dir` by hand (same manual-placement category as `go.owl`/`pato.owl`/etc.) before
+  `prepare_virtuoso_import.py` picks it up.
