@@ -97,18 +97,6 @@ UNIPROT_BANKS = ["sprot", "trembl"]
 UNIPROT_TAXA = sorted(set(AGROLD_TAXON_ID.values()))
 
 
-# RiceNet v2's downloadable network files (config["ricenet"]), one rule per
-# file -- same no-stable-URL, placed-by-hand situation as interpro/oryzabase
-# below. (rule_name, riceKB/riceNetV2.py subcommand, config.yaml entry).
-RICENET_RULES = [
-    ("ricenet_gold_standard", "gold-standard", "gold_standard"),
-    ("ricenet_coexpression", "coexpression", "coexpression"),
-    ("ricenet_ppi", "ppi", "ppi"),
-    ("ricenet_phylogenetic", "phylogenetic", "phylogenetic"),
-    ("ricenet_gene_neighborhood", "gene-neighborhood", "gene_neighborhood"),
-]
-
-
 rule all:
     input:
         f"{OUTPUT_DIR}/interpro.ttl",
@@ -116,7 +104,11 @@ rule all:
         f"{OUTPUT_DIR}/reference_oryzabase.ttl",
         f"{OUTPUT_DIR}/qtaro_genes.ttl",
         f"{OUTPUT_DIR}/qtaro_qtl.ttl",
-        [f"{OUTPUT_DIR}/{rule_name}.ttl" for rule_name, _, _ in RICENET_RULES],
+        f"{OUTPUT_DIR}/ricenet_gold_standard.ttl",
+        f"{OUTPUT_DIR}/ricenet_coexpression.ttl",
+        f"{OUTPUT_DIR}/ricenet_ppi.ttl",
+        f"{OUTPUT_DIR}/ricenet_phylogenetic.ttl",
+        f"{OUTPUT_DIR}/ricenet_gene_neighborhood.ttl",
         expand(f"{OUTPUT_DIR}/planttfdb_{{species}}.ttl", species=PLANTTFDB_SPECIES),
         expand(f"{OUTPUT_DIR}/planttfdb_{{species}}_regulation.ttl", species=PLANTTFDB_SPECIES),
         expand(f"{OUTPUT_DIR}/stringdb_{{species}}.ttl", species=STRINGDB_SPECIES),
@@ -277,17 +269,62 @@ rule qtaro_qtl:
         "python3 riceKB/qtaroModel.py qtl {input} {output}"
 
 
-# RiceNet v2's downloadable network files -- RICENET_RULES is defined near
-# UNIPROT_TAXA above (rule all needs it too).
-for rule_name, command, config_key in RICENET_RULES:
-    rule:
-        name: rule_name
-        input:
-            config["ricenet"][config_key],
-        output:
-            temp(f"{OUTPUT_DIR}/{rule_name}.raw.ttl"),
-        shell:
-            f"python3 riceKB/riceNetV2.py {command} {{input}} {{output}}"
+# RiceNet v2's downloadable network files (config["ricenet"]), one rule per
+# file -- same no-stable-URL, placed-by-hand situation as interpro/oryzabase
+# above. Explicit rules, not generated in a loop: a loop over a (rule_name,
+# command, ...) list here produced a rule whose *displayed* shell command
+# was correct but whose *executed* one used the last iteration's command
+# for every rule (confirmed on a real run -- Snakemake 9.27.2) -- a closure/
+# dynamic-rule-generation pitfall, not worth chasing further when explicit
+# rules (as qtaro_genes/qtaro_qtl above already do) just work.
+rule ricenet_gold_standard:
+    """RiceNet_GS: positive functional gene associations (gene1, gene2 -- no score)."""
+    input:
+        config["ricenet"]["gold_standard"],
+    output:
+        temp(f"{OUTPUT_DIR}/ricenet_gold_standard.raw.ttl"),
+    shell:
+        "python3 riceKB/riceNetV2.py gold-standard {input} {output}"
+
+
+rule ricenet_coexpression:
+    """OS-CX: co-expression patterns of O. sativa genes."""
+    input:
+        config["ricenet"]["coexpression"],
+    output:
+        temp(f"{OUTPUT_DIR}/ricenet_coexpression.raw.ttl"),
+    shell:
+        "python3 riceKB/riceNetV2.py coexpression {input} {output}"
+
+
+rule ricenet_ppi:
+    """OS-LC: literature-curated protein-protein interactions."""
+    input:
+        config["ricenet"]["ppi"],
+    output:
+        temp(f"{OUTPUT_DIR}/ricenet_ppi.raw.ttl"),
+    shell:
+        "python3 riceKB/riceNetV2.py ppi {input} {output}"
+
+
+rule ricenet_phylogenetic:
+    """OS-PG: phylogenetic profiling (co-inheritance across organisms)."""
+    input:
+        config["ricenet"]["phylogenetic"],
+    output:
+        temp(f"{OUTPUT_DIR}/ricenet_phylogenetic.raw.ttl"),
+    shell:
+        "python3 riceKB/riceNetV2.py phylogenetic {input} {output}"
+
+
+rule ricenet_gene_neighborhood:
+    """OS-GN: gene neighborhood (genomic proximity between two genes)."""
+    input:
+        config["ricenet"]["gene_neighborhood"],
+    output:
+        temp(f"{OUTPUT_DIR}/ricenet_gene_neighborhood.raw.ttl"),
+    shell:
+        "python3 riceKB/riceNetV2.py gene-neighborhood {input} {output}"
 
 
 rule download_planttfdb:
