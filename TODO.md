@@ -130,10 +130,14 @@ snake_case/camelCase duplicates already sitting in `agrold_schema.owl` unlinked 
 of `has_X`/`hasX`-style pairs visible in a `rapper -o ntriples` dump of the file, most already
 linked via `owl:equivalentProperty` but not verified exhaustively).
 
-- [x] Added `"agrold_ontology.ttl": "agrold.ontology"` to `GENERIC_DATASETS` --
-  `ensembl_rdf/ontology/agrold_ontology.ttl` was never loaded into Virtuoso either, despite being
-  the more authoritative, up-to-date source for these terms' types and their `owl:equivalentClass`/
-  `owl:equivalentProperty` links to the canonical Ensembl ontology (`http://rdf.ebi.ac.uk/terms/
-  ensembl/...`).
+- [x] Added `"agrold_ontology.ttl": "agrold.schema"` to `GENERIC_DATASETS` -- same graph as
+  `agrold_schema.owl`, not a separate `agrold.ontology` one: both describe the same
+  `http://purl.agrold.org/vocabulary/` namespace, just maintained in two different repos, so one
+  graph for "the AgroLD vocabulary's schema" is simpler than an arbitrary split. (`ld_dir` loads
+  every file in a graph's directory together regardless of name, so both land in the same
+  `output_dir/agrold.schema/` and therefore the same graph.) `agrold_ontology.ttl` was never loaded
+  into Virtuoso at all before this, despite being the more authoritative, up-to-date source for
+  these terms' types and their `owl:equivalentClass`/`owl:equivalentProperty` links to the canonical
+  Ensembl ontology (`http://rdf.ebi.ac.uk/terms/ensembl/...`).
 - [ ] `ensembl_rdf/ontology/agrold_ontology.ttl` needs copying/symlinking into `output_dir` by hand
   too, same as `agrold_schema.owl` above.
