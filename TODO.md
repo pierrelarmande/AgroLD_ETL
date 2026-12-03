@@ -96,3 +96,44 @@ Virtuoso's loader sniffs content over trusting the extension.
   `collect_agrold_etl_files()` only scans the latter, so it still needs to be copied/symlinked into
   `output_dir` by hand (same manual-placement category as `go.owl`/`pato.owl`/etc.) before
   `prepare_virtuoso_import.py` picks it up.
+
+## Audit agrold_schema.owl against ensembl_rdf's classes/properties
+
+Checked every `agrold_vocabulary:`/`obo:` term `ensembl_rdf/config/models/agrold.yaml` maps to
+(the authoritative source ensembl_rdf's converters read from) against `model/agrold_schema.owl`'s
+declarations (rapper -> ntriples, cross-referenced). Also checked `ensembl_rdf`'s own
+`bin/make_ontology.py`-generated `ensembl_rdf/ontology/agrold_ontology.ttl` (already up to date --
+regenerating it produced an identical file), which independently declares the same AgroLD-profile
+terms with their type (`owl:Class`/`owl:(Object|Datatype)Property`) derived straight from the
+converter's own `literal_terms` set -- a second, cross-checkable source of truth, not just this
+file's own say-so.
+
+Found and fixed:
+- [x] `inAssembly`/`inSchemaNumber` were `owl:ObjectProperty` here but `owl:DatatypeProperty` in
+  `agrold_ontology.ttl` -- confirmed against `rdf_converter_ensembl_db.py:596-598`
+  (`self.triple(sbj, self.t["in_assembly"], quote_str(...))`): both take a literal value, so
+  `agrold_ontology.ttl` was right. Fixed both to `owl:DatatypeProperty`.
+- [x] `miRNA_primary_transcript` (lowercase, `owl:equivalentClass` to `obo:SO_0000647`) and
+  `MiRNA_Primary_Transcript` (capitalized, `rdfs:subClassOf Biotype` -- the one `ensembl_rdf`'s
+  biotype handling, and `agrold_ontology.ttl`, actually use) were two unrelated class declarations
+  for the same real-world thing. Added `owl:equivalentClass` between them.
+- [x] Everything else checked out: `sio:SIO_010078`/`agrold_vocabulary:encodes` (already equivalent,
+  see the encodes task above), the classes/properties `agrold.yaml` maps directly to
+  `agrold_vocabulary:` terms (`Gene`, `Transcript`, `Protein`, `Exon`, `Chromosome`, `OrderedExon`,
+  `VersionedTranscript`, `has_biotype` -- already equivalent to `hasBiotype` --, `has_transcript_flag`,
+  `has_versioned_transcript`, `has_version`, `has_counterpart`) all matched `agrold_ontology.ttl`'s
+  independent declarations exactly, no other type or naming mismatch found.
+
+Not audited here (out of scope for "ensembl_rdf's classes/properties", AgroLD_ETL's own
+riceKB/*.py parsers predate the `agrold_vocabulary:` migration and likely have their own
+snake_case/camelCase duplicates already sitting in `agrold_schema.owl` unlinked -- e.g. the dozens
+of `has_X`/`hasX`-style pairs visible in a `rapper -o ntriples` dump of the file, most already
+linked via `owl:equivalentProperty` but not verified exhaustively).
+
+- [x] Added `"agrold_ontology.ttl": "agrold.ontology"` to `GENERIC_DATASETS` --
+  `ensembl_rdf/ontology/agrold_ontology.ttl` was never loaded into Virtuoso either, despite being
+  the more authoritative, up-to-date source for these terms' types and their `owl:equivalentClass`/
+  `owl:equivalentProperty` links to the canonical Ensembl ontology (`http://rdf.ebi.ac.uk/terms/
+  ensembl/...`).
+- [ ] `ensembl_rdf/ontology/agrold_ontology.ttl` needs copying/symlinking into `output_dir` by hand
+  too, same as `agrold_schema.owl` above.

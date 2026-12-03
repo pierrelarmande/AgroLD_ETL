@@ -205,14 +205,14 @@
 
 ###  http://purl.agrold.org/vocabulary/inAssembly
 
-<http://purl.agrold.org/vocabulary/inAssembly> rdf:type owl:ObjectProperty ;
-                                                      
+<http://purl.agrold.org/vocabulary/inAssembly> rdf:type owl:DatatypeProperty ;
+
                                                       rdfs:label "in assembly" .
 
 ###  http://purl.agrold.org/vocabulary/inSchemaNumber
 
-<http://purl.agrold.org/vocabulary/inSchemaNumber> rdf:type owl:ObjectProperty ;
-                                                      
+<http://purl.agrold.org/vocabulary/inSchemaNumber> rdf:type owl:DatatypeProperty ;
+
                                                       rdfs:label "in schema number" .
 
 ###  http://purl.agrold.org/vocabulary/isTE
@@ -1476,7 +1476,8 @@
 
 <http://purl.agrold.org/vocabulary/MiRNA_Primary_Transcript> rdf:type owl:Class ;
     rdfs:label "miRNA primary transcript"^^xsd:string ;
-    rdfs:subClassOf <http://purl.agrold.org/vocabulary/Biotype> .
+    rdfs:subClassOf <http://purl.agrold.org/vocabulary/Biotype> ;
+    owl:equivalentClass <http://purl.agrold.org/vocabulary/miRNA_primary_transcript> .
 
 <http://purl.agrold.org/vocabulary/Nontranslating_CDS> rdf:type owl:Class ;
     rdfs:label "nontranslating CDS"^^xsd:string ;
