@@ -87,15 +87,21 @@ before the 2026-11/12 full reload).
 
 The actual source is `model/agrold_schema.owl` -- Turtle syntax despite the `.owl` extension
 (confirmed: its declarations are already under the live `http://purl.agrold.org/vocabulary/`
-namespace, e.g. `Gene` as `rdfs:domain`, not some stale namespace), same as this pipeline's other
-`*.owl` entries (`go.owl`, `pato.owl`, ...) which also aren't RDF/XML and already load fine --
-Virtuoso's loader sniffs content over trusting the extension.
+namespace, e.g. `Gene` as `rdfs:domain`, not some stale namespace).
 
-- [x] Added `"agrold_schema.owl": "agrold.schema"` to `GENERIC_DATASETS`.
-- [ ] `model/agrold_schema.owl` lives under `model/`, not `config["output_dir"]` --
-  `collect_agrold_etl_files()` only scans the latter, so it still needs to be copied/symlinked into
-  `output_dir` by hand (same manual-placement category as `go.owl`/`pato.owl`/etc.) before
-  `prepare_virtuoso_import.py` picks it up.
+~~Virtuoso's loader sniffs content over trusting the extension~~ -- **wrong, confirmed on a real
+load**: `ld_dir`/`rdf_loader_run()` trusts the extension and tried to parse it as RDF/XML
+(`DB.DBA.load_list.ll_error`: `XM033: XML parser detected an error ... at line 1 column 2 ...
+@prefix : <http://purl.agrold.org/agrold-schema#> .`), so `go.owl`/`pato.owl`/etc. loading fine
+just means those really are RDF/XML (the standard OBO Foundry distribution format), unlike this
+one hand-authored-as-Turtle file. Fixed by using `"agrold_schema.ttl"` as the `GENERIC_DATASETS`
+key instead -- the file placed under `output_dir` must be named with a `.ttl` extension (a rename,
+not a straight copy of `model/agrold_schema.owl`) for the loader to pick the right parser.
+
+- [x] `GENERIC_DATASETS` key is `"agrold_schema.ttl": "agrold.schema"`.
+- [ ] `model/agrold_schema.owl` lives under `model/`, not `config["output_dir"]`, under the wrong
+  extension for loading too -- `cp model/agrold_schema.owl output/agrold_schema.ttl` (note the
+  renamed extension), not a same-name copy/symlink, before `prepare_virtuoso_import.py` runs.
 
 ## Audit agrold_schema.owl against ensembl_rdf's classes/properties
 

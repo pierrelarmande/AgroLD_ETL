@@ -75,7 +75,7 @@ GENERIC_DATASETS = {
     "ro.owl": "ro",
     "so.owl": "so",
     "to.owl": "to",
-    "agrold_schema.owl": "agrold.schema",
+    "agrold_schema.ttl": "agrold.schema",
     "agrold_ontology.ttl": "agrold.schema",
 }
 
