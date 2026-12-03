@@ -5,7 +5,6 @@ import pprint
 import re
 import os
 import pandas as pd
-import numpy as np
 
 '''
 Created on Dec, 2019
@@ -49,7 +48,6 @@ def coexpression(infile,outfile):
         nb_line = 0
         rdf_writer.write(str(getRDFHeaders()))
         for line in file:
-            random_int = np.random.random_integers(100)
             nb_line += 1
             buffer = ''
             gene1, gene2, score = line.split('\t')
@@ -57,19 +55,19 @@ def coexpression(infile,outfile):
             score = float(score)
             buffer += "<" + base_resource_uri  + gene1 + ">"
             buffer += "\t" + obo_ns + "INO_0000231" + "\t\t"
-            buffer += "<" + base_resource_uri  + "association/" +gene1 + "_" + gene2 + "_" + str(round(score*1000)*random_int) +  "> .\n\n"
+            buffer += "<" + base_resource_uri  + "association/" +gene1 + "_" + gene2 + "_" + str(round(score*1000)) +  "> .\n\n"
 
-            buffer += "<" + base_resource_uri + "association/" + gene1 + "_" + gene2 + "_" + str(round(score*1000)*random_int) + ">\n"
+            buffer += "<" + base_resource_uri + "association/" + gene1 + "_" + gene2 + "_" + str(round(score*1000)) + ">\n"
             buffer +=  "\t" + base_vocab_ns + "associationValue"+  "\t"  + "\"" + str(score) + "\"^^xsd:float ;\n"
             buffer +=  "\t" + base_vocab_ns + "associationTarget" + "\t" + "<" + base_resource_uri + gene2 + "> .\n\n"
 
             buffer += "<" + base_resource_uri + gene2 + ">"
             buffer += "\t" + obo_ns + "INO_0000231" + "\t\t"
             buffer += "<" + base_resource_uri + "association/" + gene2 + "_" + gene1 + "_" + str(
-                round(score * 1000) * random_int) + "> .\n\n"
+                round(score * 1000)) + "> .\n\n"
 
             buffer += "<" + base_resource_uri + "association/" + gene2 + "_" + gene1 + "_" + str(
-                round(score * 1000) * random_int) + ">\n"
+                round(score * 1000)) + ">\n"
             buffer += "\t" + base_vocab_ns + "associationValue" + "\t" + "\"" + str(score) + "\"^^xsd:float ;\n"
             buffer += "\t" + base_vocab_ns + "associationTarget" + "\t" + "<" + base_resource_uri + gene1 + "> ;\n"
             buffer = re.sub(' ;$', ' .\n', buffer)
@@ -83,7 +81,6 @@ def ppi(infile,outfile):
         nb_line = 0
         rdf_writer.write(str(getRDFHeaders()))
         for line in file:
-            random_int = np.random.random_integers(100)
             nb_line += 1
             buffer = ''
             gene1, gene2, score = line.split('\t')
@@ -92,20 +89,20 @@ def ppi(infile,outfile):
             buffer += "<" + base_resource_uri + gene1 + ">"
             buffer += "\t" + obo_ns + "RO_0002328" + "\t\t"
             buffer += "<" + base_resource_uri + "association/" + gene1 + "_" + gene2 + "_" + str(
-                round(score * 1000) * random_int) + "> .\n\n"
+                round(score * 1000)) + "> .\n\n"
 
             buffer += "<" + base_resource_uri + "association/" + gene1 + "_" + gene2 + "_" + str(
-                round(score * 1000) * random_int) + ">\n"
+                round(score * 1000)) + ">\n"
             buffer += "\t" + base_vocab_ns + "associationValue" + "\t" + "\"" + str(score) + "\"^^xsd:float ;\n"
             buffer += "\t" + base_vocab_ns + "associationTarget" + "\t" + "<" + base_resource_uri + gene2 + "> .\n\n"
 
             buffer += "<" + base_resource_uri + gene2 + ">"
             buffer += "\t" + obo_ns + "RO_0002328" + "\t\t"
             buffer += "<" + base_resource_uri + "association/" + gene2 + "_" + gene1 + "_" + str(
-                round(score * 1000) * random_int) + "> .\n\n"
+                round(score * 1000)) + "> .\n\n"
 
             buffer += "<" + base_resource_uri + "association/" + gene2 + "_" + gene1 + "_" + str(
-                round(score * 1000) * random_int) + ">\n"
+                round(score * 1000)) + ">\n"
             buffer += "\t" + base_vocab_ns + "associationValue" + "\t" + "\"" + str(score) + "\"^^xsd:float ;\n"
             buffer += "\t" + base_vocab_ns + "associationTarget" + "\t" + "<" + base_resource_uri + gene1 + "> ;\n"
             buffer = re.sub(' ;$', ' .\n', buffer)
@@ -119,7 +116,6 @@ def phylogenetic(infile,outfile):
         nb_line = 0
         rdf_writer.write(str(getRDFHeaders()))
         for line in file:
-            random_int = np.random.random_integers(100)
             nb_line += 1
             buffer = ''
             gene1, gene2, score = line.split('\t')
@@ -128,20 +124,20 @@ def phylogenetic(infile,outfile):
             buffer += "<" + base_resource_uri + gene1 + ">"
             buffer += "\t" + obo_ns + "SO_0000857" + "\t\t"
             buffer += "<" + base_resource_uri + "association/" + gene1 + "_" + gene2 + "_" + str(
-                round(score * 1000) * random_int) + "> .\n\n"
+                round(score * 1000)) + "> .\n\n"
 
             buffer += "<" + base_resource_uri + "association/" + gene1 + "_" + gene2 + "_" + str(
-                round(score * 1000) * random_int) + ">\n"
+                round(score * 1000)) + ">\n"
             buffer += "\t" + base_vocab_ns + "associationValue" + "\t" + "\"" + str(score) + "\"^^xsd:float ;\n"
             buffer += "\t" + base_vocab_ns + "associationTarget" + "\t" + "<" + base_resource_uri + gene2 + "> .\n\n"
 
             buffer += "<" + base_resource_uri + gene2 + ">"
             buffer += "\t" + obo_ns + "SO_0000857" + "\t\t"
             buffer += "<" + base_resource_uri + "association/" + gene2 + "_" + gene1 + "_" + str(
-                round(score * 1000) * random_int) + "> .\n\n"
+                round(score * 1000)) + "> .\n\n"
 
             buffer += "<" + base_resource_uri + "association/" + gene2 + "_" + gene1 + "_" + str(
-                round(score * 1000) * random_int) + ">\n"
+                round(score * 1000)) + ">\n"
             buffer += "\t" + base_vocab_ns + "associationValue" + "\t" + "\"" + str(score) + "\"^^xsd:float ;\n"
             buffer += "\t" + base_vocab_ns + "associationTarget" + "\t" + "<" + base_resource_uri + gene1 + "> ;\n"
             buffer = re.sub(' ;$', ' .\n', buffer)
