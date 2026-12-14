@@ -38,23 +38,47 @@ from riceKB.globalVars import *
 from riceKB.utils import *
 
 
-def aliasParser(infile, taxon_id, source="KEGG_KEGGID_SHORT"):
+#  Preference order for resolving a STRING protein id to a native gene locus
+#  id. KEGG_KEGGID_SHORT resolves most species, but some have no such rows
+#  in STRING's alias file at all -- confirmed empirically for rice (taxon
+#  39947, STRING v12.5): 0 KEGG_KEGGID_SHORT rows, which silently produced
+#  0 resolved interactions (15 of AgroLD's species affected the same way:
+#  several wild Oryza relatives, wheat/wheat progenitors, barley,
+#  pineapple, coffee). UniProt_GN_OrderedLocusNames is UniProt's own
+#  systematic locus-name annotation -- for Ensembl-Plants-derived species
+#  it's the same string as the Ensembl gene stable id (same join as
+#  bin/sparql/encodes_from_orderedLocusName.sql, up_core:locusName) -- and
+#  is present even where KEGG_KEGGID_SHORT isn't.
+ALIAS_SOURCES = ("KEGG_KEGGID_SHORT", "UniProt_GN_OrderedLocusNames")
+
+
+def aliasParser(infile, taxon_id, sources=ALIAS_SOURCES):
     """{string protein id (taxon prefix stripped): native gene locus id},
-    built from the aliases file's rows of the given source. There is at
-    most one such row per protein id (verified against real STRING data),
-    so the dict stays 1:1 and the last row wins if that ever stops holding.
+    built from the aliases file's rows of the first of `sources` that
+    covers a given protein id (see ALIAS_SOURCES above for why there's more
+    than one). Within one source there is at most one such row per protein
+    id (verified against real STRING data), so each source's dict stays
+    1:1 and the last row wins if that ever stops holding.
     """
     prefix = taxon_id + "."
-    gene_by_protein = {}
+    by_source = {source: {} for source in sources}
     with open(infile, 'r', encoding='utf-8') as f:
         next(f)  # header: #string_protein_id  alias  source
         for line in f:
             protein_id, alias, alias_source = line.rstrip("\n").split("\t")
-            if alias_source != source:
+            if alias_source not in by_source:
                 continue
             if not protein_id.startswith(prefix):
                 continue
-            gene_by_protein[protein_id[len(prefix):]] = alias
+            by_source[alias_source][protein_id[len(prefix):]] = alias
+
+    gene_by_protein = {}
+    for source in reversed(sources):  # first in `sources` wins on overlap
+        gene_by_protein.update(by_source[source])
+    for source in sources:
+        print(f"{len(by_source[source])} proteins resolved via {source}", file=sys.stderr)
+    print(f"{len(gene_by_protein)} proteins resolved in total (after preference order)",
+          file=sys.stderr)
     return gene_by_protein
 
 
