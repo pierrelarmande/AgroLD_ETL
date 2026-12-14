@@ -38,17 +38,20 @@ from riceKB.globalVars import *
 from riceKB.utils import *
 
 
-#  Preference order for resolving a STRING protein id to a native gene locus
-#  id. KEGG_KEGGID_SHORT resolves most species, but some have no such rows
-#  in STRING's alias file at all -- confirmed empirically for rice (taxon
-#  39947, STRING v12.5): 0 KEGG_KEGGID_SHORT rows, which silently produced
-#  0 resolved interactions (15 of AgroLD's species affected the same way:
-#  several wild Oryza relatives, wheat/wheat progenitors, barley,
+#  Candidate sources for resolving a STRING protein id to a native gene
+#  locus id. KEGG_KEGGID_SHORT resolves most species, but some have no such
+#  rows in STRING's alias file at all -- confirmed empirically for rice
+#  (taxon 39947, STRING v12.5): 0 KEGG_KEGGID_SHORT rows, which silently
+#  produced 0 resolved interactions (15 of AgroLD's species affected the
+#  same way: several wild Oryza relatives, wheat/wheat progenitors, barley,
 #  pineapple, coffee). UniProt_GN_OrderedLocusNames is UniProt's own
 #  systematic locus-name annotation -- for Ensembl-Plants-derived species
 #  it's the same string as the Ensembl gene stable id (same join as
 #  bin/sparql/encodes_from_orderedLocusName.sql, up_core:locusName) -- and
-#  is present even where KEGG_KEGGID_SHORT isn't.
+#  is present even where KEGG_KEGGID_SHORT isn't. The first source in this
+#  tuple wins when a protein has a row under both AND they disagree (see
+#  aliasParser's stderr report for how often that actually happens --
+#  confirm on real data before trusting this order, don't just assume it).
 ALIAS_SOURCES = ("KEGG_KEGGID_SHORT", "UniProt_GN_OrderedLocusNames")
 
 
@@ -59,6 +62,11 @@ def aliasParser(infile, taxon_id, sources=ALIAS_SOURCES):
     than one). Within one source there is at most one such row per protein
     id (verified against real STRING data), so each source's dict stays
     1:1 and the last row wins if that ever stops holding.
+
+    Reports, to stderr, each source's own coverage plus -- for proteins
+    both sources cover -- how often they agree vs. give a different gene
+    id, so the preference order in ALIAS_SOURCES can be checked against
+    real data instead of assumed.
     """
     prefix = taxon_id + "."
     by_source = {source: {} for source in sources}
@@ -72,11 +80,19 @@ def aliasParser(infile, taxon_id, sources=ALIAS_SOURCES):
                 continue
             by_source[alias_source][protein_id[len(prefix):]] = alias
 
+    for source in sources:
+        print(f"{len(by_source[source])} proteins resolved via {source}", file=sys.stderr)
+    for i, source_a in enumerate(sources):
+        for source_b in sources[i + 1:]:
+            shared = set(by_source[source_a]) & set(by_source[source_b])
+            agree = sum(1 for p in shared if by_source[source_a][p] == by_source[source_b][p])
+            print(f"{len(shared)} proteins resolved by both {source_a} and {source_b} "
+                  f"({agree} agree, {len(shared) - agree} give a DIFFERENT gene id)",
+                  file=sys.stderr)
+
     gene_by_protein = {}
     for source in reversed(sources):  # first in `sources` wins on overlap
         gene_by_protein.update(by_source[source])
-    for source in sources:
-        print(f"{len(by_source[source])} proteins resolved via {source}", file=sys.stderr)
     print(f"{len(gene_by_protein)} proteins resolved in total (after preference order)",
           file=sys.stderr)
     return gene_by_protein
