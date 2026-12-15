@@ -104,6 +104,7 @@ rule all:
         f"{OUTPUT_DIR}/reference_oryzabase.ttl",
         f"{OUTPUT_DIR}/qtaro_genes.ttl",
         f"{OUTPUT_DIR}/qtaro_qtl.ttl",
+        f"{OUTPUT_DIR}/rap_msu.ttl",
         f"{OUTPUT_DIR}/ricenet_gold_standard.ttl",
         f"{OUTPUT_DIR}/ricenet_coexpression.ttl",
         f"{OUTPUT_DIR}/ricenet_ppi.ttl",
@@ -267,6 +268,21 @@ rule qtaro_qtl:
         temp(f"{OUTPUT_DIR}/qtaro_qtl.raw.ttl"),
     shell:
         "python3 riceKB/qtaroModel.py qtl {input} {output}"
+
+
+rule rapdb_msu:
+    """RAP-DB's RAP<->MSU gene id cross-reference (config["rapdb_msu"]), same
+    dated/placed-by-hand situation as oryzabase/ricenet above. Direct
+    skos:closeMatch bridge at gene level, in its own named graph -- see
+    riceKB/rapdbMsuMapping.py's module docstring for why skos:closeMatch
+    (not owl:sameAs) and for the RAP-DB file's "None"-sided row handling.
+    """
+    input:
+        config["rapdb_msu"]["mapping_file"],
+    output:
+        temp(f"{OUTPUT_DIR}/rap_msu.raw.ttl"),
+    shell:
+        "python3 riceKB/rapdbMsuMapping.py {input} {output}"
 
 
 # RiceNet v2's downloadable network files (config["ricenet"]), one rule per

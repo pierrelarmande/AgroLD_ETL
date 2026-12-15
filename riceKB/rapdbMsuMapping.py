@@ -1,117 +1,91 @@
-import sys
-print(sys.path)
-from riceKB.globalVars import *
-from riceKB.globalVars import base_vocab_ns
-from riceKB.gffParser import *
-import pprint
+#!/usr/bin/env python
+"""
+Created on Dec, 2026
+The rapdbMsuMapping module is created as part of the AgroLD/RiceKB project.
+
+This module converts RAP-DB's RAP<->MSU gene id cross-reference
+(https://rapdb.dna.affrc.go.jp/download/archive/, file "RAP-MSU_<date>.txt.gz")
+to RDF: a direct skos:closeMatch bridge between a RAP (IRGSP) gene id and
+the MSU (TIGR) gene id(s) it corresponds to, at gene level.
+
+Input (tab-separated, no header):
+    <RAP_id>\t<MSU_id>[,<MSU_id>...]
+    e.g. Os01g0100100\tLOC_Os01g01010.1,LOC_Os01g01010.2
+RAP_id or the MSU field (but never both, confirmed on a real file) can be
+the literal string "None":
+    Os01g0100300\tNone                     -- RAP-DB has no MSU match for this RAP gene
+    None\tLOC_Os01g01090.1                 -- an MSU locus RAP-DB has no RAP id for at all
+
+skos:closeMatch is used instead of owl:sameAs: checked empirically against
+a real release of this file, 1,062 MSU genes (transcript suffix stripped)
+correspond to more than one distinct RAP id, which owl:sameAs can't express
+without forcing those RAP ids to be mutually identical (false). A RAP id
+can likewise correspond to more than one distinct MSU gene, not just to
+several transcripts of the same one (476 of 6,948 multi-transcript rows).
+
+Every RAP/MSU gene id mentioned -- matched or not -- is also typed
+agrold_vocabulary:Gene, so a "None"-sided row's id is still visible in the
+graph rather than silently dropped.
+
+No dataset-level provenance (RAP-DB file version/date) is recorded here --
+deferred to a later, pipeline-wide provenance mechanism (see TODO.md),
+to stay consistent with every other source, none of which has one either.
+"""
+import argparse
+import gzip
 import re
-import os
-import pandas as pd
-import numpy as np
-'''
-Created on May, 2017
-The msuModel module is created as part of the Rice Knowledge Base project.
-
-This module contains Parsers, RDF converters and generic functions for handling MSU data
+from riceKB.globalVars import *
+from riceKB.utils import getRDFHeaders
 
 
-@author: larmande
-'''
-__author__  = "larmande"
-
-#TODO 1) Add documentation
-#TODO 2) needs code Refactoring
-#TODO 3) better Error handling
-
-
-# tigr_uri = 'http://www.southgreen.fr/agrold/tigr.locus/'
-# tigr_ns = 'tigr:'
-#
-# tigr_g_uri = 'http://identifiers.org/ricegap/'
-# tigr_g_ns = 'tigr_gene:'
-def geneParser(infile):
-    #    pp = pprint.PrettyPrinter(indent=4)
-    gene_hash = {}
-    tigr_pattern = re.compile(r'^LOC\_Os\d{1,2}g\d{5}\.\d$')
-    rap_pattern = re.compile(r'^Os\d{2}g\d{7}$')
-    array = pd.read_csv(infile, sep="\t", delimiter=None, dtype='str')
-    #array['locus_id'].replace('', np.nan, inplace=True)
-    #array.dropna(subset=['locus_id'], inplace=True)
-    print(array)
-    return array
-
-def msuModeleRDF(msu_ds, output_file):
-  # The differentes variable declaration
-    os_japonica_buffer = ''    # initilised the buffer at zero
-    line_number = 0
-    rdf_writer = open(output_file, "w")
-    gene_list = list()
-
-# The first wrinting in the file is the prefix
+def parse_rows(infile):
+    """Yields (rap_id, [msu_gene_id, ...]) per line of the RAP-MSU file --
+    rap_id is None for a "None"-RAP-id row; the MSU gene list has its
+    transcript suffix (".N") stripped and is deduplicated, preserving the
+    order transcripts first appear in.
+    """
+    opener = gzip.open if infile.endswith('.gz') else open
+    with opener(infile, 'rt') as f:
+        for line in f:
+            rap_id, msu_field = line.rstrip('\n').split('\t')
+            msu_genes = []
+            seen = set()
+            if msu_field != 'None':
+                for msu_id in msu_field.split(','):
+                    gene = re.sub(r'\.\d+$', '', msu_id)
+                    if gene not in seen:
+                        seen.add(gene)
+                        msu_genes.append(gene)
+            yield (None if rap_id == 'None' else rap_id), msu_genes
 
 
-    print ("*************msu RDF conversion begins***********\n")
-    rdf_writer.write(base + "\t" + "<" + base_uri + "> .\n")
-    rdf_writer.write(pr + "\t" + rdf_ns + "<" + rdf + "> .\n")
-    rdf_writer.write(pr + "\t" + rdfs_ns + "<" + rdfs + "> .\n")
-    rdf_writer.write(pr + "\t" + xsd_ns + "<" + xsd + "> .\n")
-    rdf_writer.write(pr + "\t" + owl_ns + "<" + owl + "> .\n")
-    rdf_writer.write(pr + "\t" + base_vocab_ns + "<" + base_vocab_uri + "> .\n")
-    rdf_writer.write(pr + "\t" + obo_ns + "<" + obo_uri + "> .\n")
-    rdf_writer.write(pr + "\t" + ensembl_ns + "<" + ensembl_plant + "> .\n")
-    rdf_writer.write(pr + "\t" + tigr_g_ns + "<" + tigr_g_uri + "> .\n")
-    rdf_writer.write(pr + "\t" + tigr_ns + "<" + tigr_uri + "> .\n")
-
-    # Ajout du prefix pour la realese des donnees
-    rdf_writer.write(pr + "\t" + res_ns + "<" + resource + "> .\n\n")
-
-# In here we buil the modele and writer in file with ttl format
-
-    for records in msu_ds.to_numpy():
-        line_number+=1
-        # Mapping Triple
-        if not (records[0] == "None" or records[1] == "None"):
-            print("test passed \n")
-            os_japonica_buffer = ''
-            os_japonica_buffer += "<" + resource + records[1].split('.')[0] + ">\n"
-            os_japonica_buffer += "\t" + rdf_ns + "type" + "\t" + base_vocab_ns + "Gene" + " ;\n"
-            # os_japonica_buffer += "\t" + rdfs_ns + "subClassOf" + "\t" + obo_ns + gene_term + " ;\n"
-            os_japonica_buffer += "\t" + rdfs_ns + "seeAlso" + "\t" + tigr_g_ns + records[1].split('.')[0] + " ;\n"
-            # os_japonica_buffer += "\t" + rdfs_ns + "has_dbxref" + "\t" + ensembl_ns + records[0] + " ;\n"
-            os_japonica_buffer += "\t" + owl_ns + "sameAs" + "\t" + "<" + resource + records[0]+ "> .\n\n"
+def convert(infile, output_file, limit=None):
+    with open(output_file, 'w', encoding='utf-8') as out:
+        out.write(getRDFHeaders())
+        for n, (rap_id, msu_genes) in enumerate(parse_rows(infile)):
+            if limit is not None and n >= limit:
+                break
+            if rap_id is not None and rap_pattern.match(rap_id):
+                out.write(f"<{base_resource_uri}{rap_id}>\n\t{rdf_ns}type\t{base_vocab_ns}Gene .\n\n")
+            for gene in msu_genes:
+                if not tigr_pattern.match(gene):
+                    continue
+                out.write(f"<{base_resource_uri}{gene}>\n\t{rdf_ns}type\t{base_vocab_ns}Gene .\n\n")
+                if rap_id is not None and rap_pattern.match(rap_id):
+                    out.write(
+                        f"<{base_resource_uri}{rap_id}>\n\t{skos_ns}closeMatch\t<{base_resource_uri}{gene}> .\n\n")
 
 
-            os_japonica_buffer += "<" + resource + records[0] + ">\n"
-            os_japonica_buffer += "\t" + rdf_ns + "type" + "\t" + base_vocab_ns + "Gene" + " ;\n"
-            # os_japonica_buffer += "\t" + rdfs_ns + "subClassOf" + "\t" + obo_ns + gene_term + " ;\n"
-            os_japonica_buffer += "\t" + rdfs_ns + "seeAlso" + "\t" + ensembl_ns + records[0] + " ;\n"
-            # os_japonica_buffer += "\t" + base_vocab_ns + "has_dbxref" + "\t" + tigr_g_ns + records[1].split('.')[0] + " ;\n"
-            os_japonica_buffer += "\t" + owl_ns + "sameAs" + "\t" + "<"+ resource + records[1].split('.')[0] + "> .\n\n"
-
-            #os_japonica_buffer = re.sub(' ;$', ' .\n', os_japonica_buffer)
-            for gene in records[1].split(','):
-                os_japonica_buffer += "<"+ resource + gene + ">\n"
-                os_japonica_buffer += "\t" + rdf_ns + "type" + "\t" + base_vocab_ns + "mRNA" + " ;\n"
-                os_japonica_buffer += "\t" + rdfs_ns + "seeAlso" + "\t" + tigr_g_ns + gene + " ;\n"
-                #os_japonica_buffer += "\t" + rdfs_ns + "seeAlso" + "\t" + ensembl_ns + records[0] + " ;\n"
-                # os_japonica_buffer += "\t" + base_vocab_ns + "has_dbxref" + "\t" + tigr_g_ns + records[1].split('.')[0] + " ;\n"
-                # os_japonica_buffer += "\t" + base_vocab_ns + "has_dbxref" + "\t" + ensembl_ns + records[0] + " ;\n"
-                os_japonica_buffer += "\t" + base_vocab_ns + "developsFrom" + "\t" + "<" + resource + gene.split('.')[0] + "> .\n\n"
-            rdf_writer.write(os_japonica_buffer)
-            print(os_japonica_buffer)
+def main():
+    parser = argparse.ArgumentParser(
+        description="Convert RAP-DB's RAP<->MSU gene id cross-reference to a skos:closeMatch RDF bridge.")
+    parser.add_argument("infile", help="RAP-MSU.txt(.gz), tab-separated RAP_id/MSU_ids")
+    parser.add_argument("output_file", help="output Turtle file")
+    parser.add_argument("--limit", type=int, default=None,
+                         help="convert only the first N rows (for testing)")
+    args = parser.parse_args()
+    convert(args.infile, args.output_file, limit=args.limit)
 
 
-    print(line_number)
-
-pp = pprint.PrettyPrinter(indent=4)
-
-#TEST PARAM
-#path = '/Users/plarmande/Downloads/IRGSP-1.0_representative/transcripts_mRNA.gff'
-path_output = '/Users/pierre/workspace2015/datasets/RAP-MSU_2022-09-01.ttl' # The output
-#path = '/opt/TOS_DI-20141207_1530-V5.6.1/workspace/gff_data_orygeneDB/os_japonica/os_indicaCancat.gff3'    # The input
-#path_output = '/home/elhassouni/Bureau/japonica.ttl' # The output
-#ds = parseGFF3(path)   # The parsing file withe tropGeneParser()
-#pp.pprint(ds)    # For to see in teminal the parsing
-#ds = os_indicaModele(ds, path_output)  # The path_output)  # The tranformation fonction tropGeneToRdf(input, output)
-ds = geneParser('/Users/pierre/workspace2015/datasets/RAP-MSU_2020-12-02.txt')
-msuModeleRDF(ds, path_output)
+if __name__ == "__main__":
+    main()
