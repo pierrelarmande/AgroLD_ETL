@@ -357,20 +357,27 @@ comma-separated MSU transcript ids or `"None"`):
   of one).
 - [x] 3 control SPARQL queries written (`bin/sparql/rap_msu_control_{interval,planttfdb,ricenet}.sql`)
   against the real schema (FALDO structure confirmed in `ensembl_rdf/rdf_converter_ensembl_db.py`,
-  PlantTFDB/RiceNet predicates confirmed in `riceKB/plantTFDB.py`/`riceNetV2.py`) -- not run, nothing
-  loaded into Virtuoso yet.
+  PlantTFDB/RiceNet predicates confirmed in `riceKB/plantTFDB.py`/`riceNetV2.py`).
+- [x] Loaded `output/rap_msu.ttl` into Virtuoso (`species/39947` graph): symlinked into
+  `/projects/xxl/agrold/virtuoso_import/species_39947/rap_msu.ttl`, `ld_dir()`/`rdf_loader_run()`
+  scoped to just this one file (not a full `load.sql` regeneration), `load_list.ll_error` is `NULL`.
+- [x] Ran the 3 control queries against real loaded data:
+  - Interval query: 29 genes returned (matches the expected count), 24/29 bridged via
+    `skos:closeMatch`, 5 not (`Os01g0128250`, `Os01g0129550`, `Os01g0130100`, `Os01g0130500`,
+    `Os01g0131450`) -- confirms the chromosome-URI assembly-segment assumption was correct, no
+    longer a caveat.
+  - PlantTFDB query: `Os08g0509600` -> `LOC_Os08g39890`, the exact pair given as an example in the
+    original design prompt -- bridge confirmed working for PlantTFDB (gene-level MSU id, as assumed).
+  - RiceNet query: 0 rows for `Os08g0509600`/`LOC_Os08g39890` -- confirmed a genuine negative, not a
+    query bug (`ASK { <.../LOC_Os08g39890> obo:INO_0000231 ?assoc }` against the same graph also
+    returns false: this particular MSU locus simply has no RiceNet association loaded at all).
 
 ### To do
 
-- [ ] Load `output/rap_msu.ttl` into Virtuoso (species graph 39947) once asked, then actually run
-  the 3 control queries above against real data.
 - [ ] Verify whether PlantTFDB/PlantRegMap actually key some data at MSU transcript level (not just
-  gene level) before deciding whether the deferred transcript-level `closeMatch` is worth adding --
-  `rap_msu_control_planttfdb.sql` currently assumes gene-level MSU ids, unverified.
-- [ ] `rap_msu_control_interval.sql`'s chromosome-URI filter doesn't pin down the assembly segment
-  of ensembl_rdf's `"{taxon}/{assembly}/{chromosome}"` convention (unconfirmed against a real loaded
-  instance) -- double-check against one real gene's `faldo:reference` value.
-- [ ] Don't load anything into Virtuoso until explicitly asked.
+  gene level) for *other* genes -- only confirmed gene-level for this one example so far.
+- [ ] Optionally re-run the RiceNet control query against a gene known to have RiceNet data, to get
+  a positive-case confirmation (not just the negative one above).
 
 ## Add dataset-level provenance (version/date) across the pipeline
 
