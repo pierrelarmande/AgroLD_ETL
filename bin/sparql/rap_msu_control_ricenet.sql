@@ -14,10 +14,17 @@
 # text: "no score"), written as a **direct, unreified** triple
 # (<gene1> obo:RO_0002434 <gene2> .) -- a query assuming every network goes
 # through an associationTarget hop will silently miss all RO_0002434 links.
-# Confirmed empirically on Os08g0509600/LOC_Os08g39890: 0 coexpression/ppi/
-# phylogenetic neighbors, 2 geneNeighborhood ones (reified, scored ~1.7 --
-# this is the genomic-proximity network despite carrying a score, not the
-# unscored one).
+# Confirmed empirically on Os08g0509600/LOC_Os08g39890, AFTER fixing a real
+# data bug (see TODO.md's "RiceNet: coexpression/ppi/phylogenetic were loaded
+# as geneNeighborhood" section): output/ricenet_{coexpression,ppi,
+# phylogenetic}.ttl had been generated under the wrong predicate
+# (obo:RO_0002220, geneNeighborhood's) and loaded into Virtuoso that way --
+# a first pass of this query found "2 geneNeighborhood neighbors" for this
+# gene that were actually mislabeled coexpression data, not real genomic
+# proximity. After regenerating the 3 files correctly and cleaning the
+# contaminated RO_0002220 triples out of Virtuoso, this gene has 0
+# geneNeighborhood neighbors and 2 real coexpression ones (INO_0000231) --
+# same 2 genes, correct predicate.
 #
 # Replace the literal RAP id below with any gene of interest, or drop the
 # VALUES clause to list every RAP gene with at least one RiceNet neighbor
