@@ -362,21 +362,27 @@ comma-separated MSU transcript ids or `"None"`):
   `/projects/xxl/agrold/virtuoso_import/species_39947/rap_msu.ttl`, `ld_dir()`/`rdf_loader_run()`
   scoped to just this one file (not a full `load.sql` regeneration), `load_list.ll_error` is `NULL`.
 - [x] Ran the 3 control queries against real loaded data:
-  - Interval query: 29 genes returned (matches the expected count), 24/29 bridged via
-    `skos:closeMatch`, 5 not (`Os01g0128250`, `Os01g0129550`, `Os01g0130100`, `Os01g0130500`,
-    `Os01g0131450`) -- confirms the chromosome-URI assembly-segment assumption was correct, no
-    longer a caveat.
+  - Interval query: 29 genes returned (matches the expected count), **23**/29 bridged via
+    `skos:closeMatch`, 6 not (`Os01g0128250`, `Os01g0129550`, `Os01g0130100`, `Os01g0130500`,
+    `Os01g0131450`, `Os01g0132050` -- miscounted as 5/24 in an earlier pass, caught by a second
+    reviewer) -- confirms the chromosome-URI assembly-segment assumption was correct, no longer a
+    caveat.
   - PlantTFDB query: `Os08g0509600` -> `LOC_Os08g39890`, the exact pair given as an example in the
     original design prompt -- bridge confirmed working for PlantTFDB (gene-level MSU id, as assumed).
-  - RiceNet query: 0 rows for `Os08g0509600`/`LOC_Os08g39890` -- confirmed a genuine negative, not a
-    query bug (`ASK { <.../LOC_Os08g39890> obo:INO_0000231 ?assoc }` against the same graph also
-    returns false: this particular MSU locus simply has no RiceNet association loaded at all).
+  - RiceNet query: first pass wrongly checked only `obo:INO_0000231` (coexpression) and returned 0,
+    read as "no RiceNet data for this gene" -- **wrong**: `riceKB/riceNetV2.py` uses a *different*
+    predicate per network, not one generic one (`goldStandard` -> `obo:RO_0002434`, `coexpression`
+    -> `obo:INO_0000231`, `ppi` -> `obo:RO_0002328`, `phylogenetic` -> `obo:SO_0000857`,
+    `geneNeighborhood` -> `obo:RO_0002220`), confirmed directly in the module's source. Re-run
+    checking all 5: `LOC_Os08g39890` does have 2 real neighbors via `geneNeighborhood`
+    (`obo:RO_0002220`), `LOC_Os03g13200` and `LOC_Os03g51180` -- caught by a second reviewer, not by
+    this session's own testing. `rap_msu_control_ricenet.sql` fixed to check all 5 predicates via a
+    `VALUES` clause instead of hardcoding one.
 
 ### To do
 
 - [ ] Verify whether PlantTFDB/PlantRegMap actually key some data at MSU transcript level (not just
   gene level) for *other* genes -- only confirmed gene-level for this one example so far.
-- [ ] Optionally re-run the RiceNet control query against a gene known to have RiceNet data, to get
   a positive-case confirmation (not just the negative one above).
 
 ## Add dataset-level provenance (version/date) across the pipeline
