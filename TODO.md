@@ -383,7 +383,54 @@ comma-separated MSU transcript ids or `"None"`):
 
 - [ ] Verify whether PlantTFDB/PlantRegMap actually key some data at MSU transcript level (not just
   gene level) for *other* genes -- only confirmed gene-level for this one example so far.
-  a positive-case confirmation (not just the negative one above).
+
+## RiceNet: RO_0002220 ("adjacent to") carries a scored network, RO_0002434 doesn't
+
+### Context
+
+Surfaced while control-testing the RAP-MSU bridge against real RiceNet data (see the RAP-MSU
+bridge section above). `riceKB/riceNetV2.py`'s 5 networks don't share one shape:
+
+- `goldStandard()` -> `obo:RO_0002434`: 2-column source file (gene1/gene2, no score -- confirmed by
+  the module's own argparse help text), written as a direct, unreified triple
+  (`<gene1> RO_0002434 <gene2> .`). ~592k triples loaded.
+- `geneNeighborhood()` -> `obo:RO_0002220` ("adjacent to", confirmed against the canonical `ro.obo`
+  source when this predicate was first added): 3-column source file (gene1/gene2/score), reified
+  with `associationValue`/`associationTarget`. ~1.76M triples loaded, scores observed around 1.7
+  (LLS-like).
+- `coexpression`/`ppi`/`phylogenetic` all follow the same reified shape as `geneNeighborhood`.
+
+The naming reads backwards against what's actually loaded: "gold standard" (normally the most
+curated/confident network) is the *unscored* one; "gene neighborhood" (which sounds like a simple
+positional fact) is the one carrying a continuous score. This tripped up two independent reviews of
+the same control query in this session (one by this session's own first attempt, one by a second
+reviewer on claude.ai).
+
+There's a deeper, unresolved question behind the naming confusion: RiceNet v2's OS-GN network
+("gene neighborhood") may be RiceNet's own name for a *conserved-genomic-context* evidence channel
+used in functional-association prediction (genes whose relative position is conserved across many
+genomes are inferred to be functionally linked), not simply "these two genes sit next to each other
+on the rice chromosome". If that's the right reading of RiceNet's own methodology (not checked yet
+against RiceNet v2's own documentation/publication), `obo:RO_0002220` ("adjacent to") may be the
+wrong predicate for it: "adjacent to" asserts a definite spatial fact, with no room for the
+confidence/likelihood score the data actually carries.
+
+### To do
+
+- [ ] Check RiceNet v2's own documentation/publication for what the OS-GN ("gene neighborhood")
+  score actually measures -- literal rice-genome positional adjacency, or a cross-species
+  conserved-context functional-association score (or something else).
+- [ ] Depending on the answer, decide whether to keep `obo:RO_0002220` as-is, or remodel OS-GN with
+  a predicate that doesn't assert unconditional spatial adjacency (e.g. something expressing a
+  scored/likely functional association, consistent with how `coexpression`/`ppi`/`phylogenetic` are
+  already modeled).
+- [ ] Add a short table (predicate / reified or not / scored or not) to `riceKB/riceNetV2.py`'s
+  module docstring, so this doesn't have to be re-derived from the function bodies again -- it's
+  already been the source of two separate mistakes in control queries written in this session alone.
+- [ ] If the predicate is changed, the existing ~1.76M `RO_0002220` triples already loaded in
+  Virtuoso would need reloading under the new predicate -- not urgent, the data is loaded and
+  functioning exactly as currently coded; this is a semantics/documentation question, not a bug
+  blocking current use.
 
 ## Add dataset-level provenance (version/date) across the pipeline
 
