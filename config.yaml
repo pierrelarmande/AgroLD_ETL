@@ -51,6 +51,14 @@ tenor_de:
   max_adj_pvalue: 0.05
   min_abs_logfc: 1.0
 
+tenor_expression_levels:
+  # Output of the separate Rice_Expression pipeline (median TPM/percentile
+  # rank per gene per TENOR experimental-condition group) -- copied here by
+  # hand like tenor_de above, not fetched or recomputed by AgroLD_ETL.
+  results: "data/tenor_expression_levels/tenor_expression_by_group.csv"
+  groups_manifest: "data/tenor_expression_levels/tenor_expression_groups_manifest.csv"
+  min_median_tpm: 1.0
+
 rapdb_msu:
   # RAP-DB's RAP<->MSU gene id cross-reference
   # (https://rapdb.dna.naro.go.jp/download/archive/), dated like oryzabase

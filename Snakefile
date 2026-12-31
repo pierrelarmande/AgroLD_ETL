@@ -111,6 +111,7 @@ rule all:
         f"{OUTPUT_DIR}/ricenet_phylogenetic.ttl",
         f"{OUTPUT_DIR}/ricenet_gene_neighborhood.ttl",
         f"{OUTPUT_DIR}/tenor_differential_expression.ttl",
+        f"{OUTPUT_DIR}/tenor_expression_levels.ttl",
         expand(f"{OUTPUT_DIR}/planttfdb_{{species}}.ttl", species=PLANTTFDB_SPECIES),
         expand(f"{OUTPUT_DIR}/planttfdb_{{species}}_regulation.ttl", species=PLANTTFDB_SPECIES),
         expand(f"{OUTPUT_DIR}/stringdb_{{species}}.ttl", species=STRINGDB_SPECIES),
@@ -359,6 +360,23 @@ rule tenor_differential_expression:
     shell:
         "python3 riceKB/tenorDifferentialExpression.py {input.results} {input.manifest} {output} "
         "--max-adj-pvalue {params.max_adj_pvalue} --min-abs-logfc {params.min_abs_logfc}"
+
+
+rule tenor_expression_levels:
+    """Median TPM/percentile rank per gene per TENOR experimental-condition
+    group, computed by the separate Rice_Expression pipeline -- a
+    manageable-scale stand-in for the raw per-sample matrix (349M cells).
+    Only genes passing the median-TPM threshold below are emitted."""
+    input:
+        results=config["tenor_expression_levels"]["results"],
+        manifest=config["tenor_expression_levels"]["groups_manifest"],
+    output:
+        temp(f"{OUTPUT_DIR}/tenor_expression_levels.raw.ttl"),
+    params:
+        min_median_tpm=config["tenor_expression_levels"]["min_median_tpm"],
+    shell:
+        "python3 riceKB/tenorExpressionLevels.py {input.results} {input.manifest} {output} "
+        "--min-median-tpm {params.min_median_tpm}"
 
 
 rule download_planttfdb:

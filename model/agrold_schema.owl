@@ -1580,7 +1580,11 @@
 
                                                     rdfs:label "bio project" ;
 
-                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionContrast> .
+                                                    rdfs:domain [ rdf:type owl:Class ;
+                                                                  owl:unionOf ( <http://purl.agrold.org/vocabulary/ExpressionContrast>
+                                                                                <http://purl.agrold.org/vocabulary/ExpressionGroup>
+                                                                              )
+                                                                ] .
 
 
 ###  http://purl.agrold.org/vocabulary/tissue
@@ -1589,7 +1593,11 @@
 
                                                     rdfs:label "tissue" ;
 
-                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionContrast> .
+                                                    rdfs:domain [ rdf:type owl:Class ;
+                                                                  owl:unionOf ( <http://purl.agrold.org/vocabulary/ExpressionContrast>
+                                                                                <http://purl.agrold.org/vocabulary/ExpressionGroup>
+                                                                              )
+                                                                ] .
 
 
 ###  http://purl.agrold.org/vocabulary/treatmentCondition
@@ -1626,3 +1634,84 @@
                                                     rdfs:label "adjusted p-value" ;
 
                                                     rdfs:domain <http://purl.agrold.org/vocabulary/DifferentialExpressionRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/ExpressionGroup
+
+<http://purl.agrold.org/vocabulary/ExpressionGroup> rdf:type owl:Class ;
+
+                                                rdfs:label "Expression Group"^^xsd:string .
+
+
+###  http://purl.agrold.org/vocabulary/ExpressionLevelRecord
+
+<http://purl.agrold.org/vocabulary/ExpressionLevelRecord> rdf:type owl:Class ;
+
+                                                rdfs:label "Expression Level Record"^^xsd:string .
+
+
+###  http://purl.agrold.org/vocabulary/hasExpressionLevel
+
+<http://purl.agrold.org/vocabulary/hasExpressionLevel> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "has expression level" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/Gene> ;
+
+                                                    rdfs:range <http://purl.agrold.org/vocabulary/ExpressionLevelRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/expressionGroup
+
+<http://purl.agrold.org/vocabulary/expressionGroup> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "expression group" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionLevelRecord> ;
+
+                                                    rdfs:range <http://purl.agrold.org/vocabulary/ExpressionGroup> .
+
+
+###  http://purl.agrold.org/vocabulary/plantExposure
+
+<http://purl.agrold.org/vocabulary/plantExposure> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "plant exposure" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionGroup> .
+
+
+###  http://purl.agrold.org/vocabulary/plantStudyCondition
+
+<http://purl.agrold.org/vocabulary/plantStudyCondition> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "plant study condition" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionGroup> .
+
+
+###  http://purl.agrold.org/vocabulary/sampleCount
+
+<http://purl.agrold.org/vocabulary/sampleCount> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "sample count" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionGroup> .
+
+
+###  http://purl.agrold.org/vocabulary/medianTpm
+
+<http://purl.agrold.org/vocabulary/medianTpm> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "median TPM" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionLevelRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/medianPercentileRank
+
+<http://purl.agrold.org/vocabulary/medianPercentileRank> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "median percentile rank" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionLevelRecord> .
