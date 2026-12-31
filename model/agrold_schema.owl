@@ -1536,3 +1536,93 @@
                                                     rdfs:domain <http://purl.agrold.org/vocabulary/VersionedTranscript> ;
 
                                                     rdfs:range <http://purl.agrold.org/vocabulary/VersionedTranscript> .
+
+
+###  http://purl.agrold.org/vocabulary/DifferentialExpressionRecord
+
+<http://purl.agrold.org/vocabulary/DifferentialExpressionRecord> rdf:type owl:Class ;
+
+                                                rdfs:label "Differential Expression Record"^^xsd:string .
+
+
+###  http://purl.agrold.org/vocabulary/ExpressionContrast
+
+<http://purl.agrold.org/vocabulary/ExpressionContrast> rdf:type owl:Class ;
+
+                                                rdfs:label "Expression Contrast"^^xsd:string .
+
+
+###  http://purl.agrold.org/vocabulary/hasDifferentialExpression
+
+<http://purl.agrold.org/vocabulary/hasDifferentialExpression> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "has differential expression" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/Gene> ;
+
+                                                    rdfs:range <http://purl.agrold.org/vocabulary/DifferentialExpressionRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/expressionContrast
+
+<http://purl.agrold.org/vocabulary/expressionContrast> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "expression contrast" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/DifferentialExpressionRecord> ;
+
+                                                    rdfs:range <http://purl.agrold.org/vocabulary/ExpressionContrast> .
+
+
+###  http://purl.agrold.org/vocabulary/bioProject
+
+<http://purl.agrold.org/vocabulary/bioProject> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "bio project" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionContrast> .
+
+
+###  http://purl.agrold.org/vocabulary/tissue
+
+<http://purl.agrold.org/vocabulary/tissue> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "tissue" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionContrast> .
+
+
+###  http://purl.agrold.org/vocabulary/treatmentCondition
+
+<http://purl.agrold.org/vocabulary/treatmentCondition> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "treatment condition" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionContrast> .
+
+
+###  http://purl.agrold.org/vocabulary/controlCondition
+
+<http://purl.agrold.org/vocabulary/controlCondition> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "control condition" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionContrast> .
+
+
+###  http://purl.agrold.org/vocabulary/logFoldChange
+
+<http://purl.agrold.org/vocabulary/logFoldChange> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "log fold change" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/DifferentialExpressionRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/adjustedPValue
+
+<http://purl.agrold.org/vocabulary/adjustedPValue> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "adjusted p-value" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/DifferentialExpressionRecord> .

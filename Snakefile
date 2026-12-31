@@ -110,6 +110,7 @@ rule all:
         f"{OUTPUT_DIR}/ricenet_ppi.ttl",
         f"{OUTPUT_DIR}/ricenet_phylogenetic.ttl",
         f"{OUTPUT_DIR}/ricenet_gene_neighborhood.ttl",
+        f"{OUTPUT_DIR}/tenor_differential_expression.ttl",
         expand(f"{OUTPUT_DIR}/planttfdb_{{species}}.ttl", species=PLANTTFDB_SPECIES),
         expand(f"{OUTPUT_DIR}/planttfdb_{{species}}_regulation.ttl", species=PLANTTFDB_SPECIES),
         expand(f"{OUTPUT_DIR}/stringdb_{{species}}.ttl", species=STRINGDB_SPECIES),
@@ -341,6 +342,23 @@ rule ricenet_gene_neighborhood:
         temp(f"{OUTPUT_DIR}/ricenet_gene_neighborhood.raw.ttl"),
     shell:
         "python3 riceKB/riceNetV2.py gene-neighborhood {input} {output}"
+
+
+rule tenor_differential_expression:
+    """TENOR control/treatment contrasts, DE via limma on log2-TPM, computed
+    by the separate Rice_Expression pipeline. Only genes passing the
+    significance/effect-size thresholds below are emitted."""
+    input:
+        results=config["tenor_de"]["results"],
+        manifest=config["tenor_de"]["contrasts_manifest"],
+    output:
+        temp(f"{OUTPUT_DIR}/tenor_differential_expression.raw.ttl"),
+    params:
+        max_adj_pvalue=config["tenor_de"]["max_adj_pvalue"],
+        min_abs_logfc=config["tenor_de"]["min_abs_logfc"],
+    shell:
+        "python3 riceKB/tenorDifferentialExpression.py {input.results} {input.manifest} {output} "
+        "--max-adj-pvalue {params.max_adj_pvalue} --min-abs-logfc {params.min_abs_logfc}"
 
 
 rule download_planttfdb:

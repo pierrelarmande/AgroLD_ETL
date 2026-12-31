@@ -169,6 +169,7 @@ def getRDFHeaders():
     headersBuffer += pr + "\t" + up_ns + "<" + uniprot + "> .\n"
     headersBuffer += pr + "\t" + bibo_ns + "<" + bibo_uri + "> .\n"
     headersBuffer += pr + "\t" + prism_ns + "<" + prism_uri + "> .\n"
+    headersBuffer += pr + "\t" + bioproject_ns + "<" + bioproject_uri + "> .\n"
     # Ajout du prefix pour la realese des donnees
     headersBuffer += pr + "\t" + base_resource_ns + "<" + base_resource_uri + "> .\n\n"
     return headersBuffer

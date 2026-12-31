@@ -21,7 +21,8 @@ global taxon_ids, db_obj_type, base, pr, rdf, rdf_ns, rdfs_ns, skos, skos_ns, dc
     string_ns, string_uri, rap_pattern, gramene_pattern, prot_pattern, tigr_pattern, tair_pattern, ont_pattern,\
     string_pattern, sorghum_pattern, alt_sorghum_match, arabidopsis_pattern, maize_pattern, alt_maize_match,\
     pubmed_pattern, ncbi_pattern, interpro_pattern, pfam_pattern, ena_embl_uri, ena_embl_ns,\
-    base_resource_uri, base_resource_ns, up_core_uri, up_core_ns, bibo_uri, bibo_ns, prism_uri, prism_ns
+    base_resource_uri, base_resource_ns, up_core_uri, up_core_ns, bibo_uri, bibo_ns, prism_uri, prism_ns,\
+    bioproject_uri, bioproject_ns
 
 # Taxon - 'NCBI taxon IDs' : 'Taxon name' 
 taxon_ids = {
@@ -216,6 +217,9 @@ interpro_ns = 'interpro:'
 
 uniprot_uri = 'http://identifiers.org/uniprot/'
 uniprot_ns = 'uniprot:'
+
+bioproject_uri = 'http://identifiers.org/bioproject/'
+bioproject_ns = 'bioproject:'
 
 up_base_uri = 'http://purl.uniprot.org/'
 up_base_ns = 'up_base_ns:'
