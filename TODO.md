@@ -1,5 +1,22 @@
 # TODO
 
+## Cluster reopening (closed until 2027-01-04): deploy TENOR DE + expression-level graphs
+
+Built, validated (rapper + real Snakemake run) and pushed locally (branch `snakemake`,
+commit `3b5fa5c`), but never run or loaded on the cluster/production Virtuoso, since the
+cluster has been closed since before this work started.
+
+- [ ] Copy `tenor_de_results.csv` + `tenor_contrasts_manifest.csv` into `data/tenor_de/` on
+      the cluster (gitignored, not pulled by `git pull`) -- source: `Rice_Expression/output/`
+      on this machine, or regenerate there via `Rice_Expression`'s own Snakefile.
+- [ ] Copy `tenor_expression_by_group.csv` + `tenor_expression_groups_manifest.csv` into
+      `data/tenor_expression_levels/` on the cluster, same reason.
+- [ ] Run `snakemake --configfile config.yaml -- output/tenor_differential_expression.ttl
+      output/tenor_expression_levels.ttl` (note the `--` before targets).
+- [ ] Load both new graphs into production Virtuoso the usual way
+      (`bin/prepare_virtuoso_import.py` then `load.sql` via `isql`), alongside whatever
+      other pending reload work is already queued.
+
 ## Infer gene --encodes--> protein via SPARQL CONSTRUCT (UniProt OrderedLocusNames x Ensembl gene identifier)
 
 ### Context
