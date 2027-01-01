@@ -1569,7 +1569,11 @@
 
                                                     rdfs:label "expression contrast" ;
 
-                                                    rdfs:domain <http://purl.agrold.org/vocabulary/DifferentialExpressionRecord> ;
+                                                    rdfs:domain [ rdf:type owl:Class ;
+                                                                  owl:unionOf ( <http://purl.agrold.org/vocabulary/DifferentialExpressionRecord>
+                                                                                <http://purl.agrold.org/vocabulary/ModuleDEEnrichmentRecord>
+                                                                              )
+                                                                ] ;
 
                                                     rdfs:range <http://purl.agrold.org/vocabulary/ExpressionContrast> .
 
@@ -1715,3 +1719,191 @@
                                                     rdfs:label "median percentile rank" ;
 
                                                     rdfs:domain <http://purl.agrold.org/vocabulary/ExpressionLevelRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/CoexpressionModule
+
+<http://purl.agrold.org/vocabulary/CoexpressionModule> rdf:type owl:Class ;
+
+                                                rdfs:label "Coexpression Module"^^xsd:string .
+
+
+###  http://purl.agrold.org/vocabulary/ModuleMembershipRecord
+
+<http://purl.agrold.org/vocabulary/ModuleMembershipRecord> rdf:type owl:Class ;
+
+                                                rdfs:label "Module Membership Record"^^xsd:string .
+
+
+###  http://purl.agrold.org/vocabulary/ModuleTraitCorrelationRecord
+
+<http://purl.agrold.org/vocabulary/ModuleTraitCorrelationRecord> rdf:type owl:Class ;
+
+                                                rdfs:label "Module Trait Correlation Record"^^xsd:string .
+
+
+###  http://purl.agrold.org/vocabulary/ModuleDEEnrichmentRecord
+
+<http://purl.agrold.org/vocabulary/ModuleDEEnrichmentRecord> rdf:type owl:Class ;
+
+                                                rdfs:label "Module Differential Expression Enrichment Record"^^xsd:string .
+
+
+###  http://purl.agrold.org/vocabulary/hasModuleMembership
+
+<http://purl.agrold.org/vocabulary/hasModuleMembership> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "has module membership" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/Gene> ;
+
+                                                    rdfs:range <http://purl.agrold.org/vocabulary/ModuleMembershipRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/memberOfModule
+
+<http://purl.agrold.org/vocabulary/memberOfModule> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "member of module" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ModuleMembershipRecord> ;
+
+                                                    rdfs:range <http://purl.agrold.org/vocabulary/CoexpressionModule> .
+
+
+###  http://purl.agrold.org/vocabulary/moduleColor
+
+<http://purl.agrold.org/vocabulary/moduleColor> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "module color" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/CoexpressionModule> .
+
+
+###  http://purl.agrold.org/vocabulary/kMEValue
+
+<http://purl.agrold.org/vocabulary/kMEValue> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "kME value" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ModuleMembershipRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/isHubGene
+
+<http://purl.agrold.org/vocabulary/isHubGene> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "is hub gene" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ModuleMembershipRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/hasTraitCorrelation
+
+<http://purl.agrold.org/vocabulary/hasTraitCorrelation> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "has trait correlation" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/CoexpressionModule> ;
+
+                                                    rdfs:range <http://purl.agrold.org/vocabulary/ModuleTraitCorrelationRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/correlatesWithTrait
+
+<http://purl.agrold.org/vocabulary/correlatesWithTrait> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "correlates with trait" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ModuleTraitCorrelationRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/bicorCoefficient
+
+<http://purl.agrold.org/vocabulary/bicorCoefficient> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "biweight midcorrelation coefficient" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ModuleTraitCorrelationRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/pvalue
+
+<http://purl.agrold.org/vocabulary/pvalue> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "p-value" ;
+
+                                                    rdfs:domain [ rdf:type owl:Class ;
+                                                                  owl:unionOf ( <http://purl.agrold.org/vocabulary/ModuleTraitCorrelationRecord>
+                                                                                <http://purl.agrold.org/vocabulary/ModuleDEEnrichmentRecord>
+                                                                              )
+                                                                ] .
+
+
+###  http://purl.agrold.org/vocabulary/fdr
+
+<http://purl.agrold.org/vocabulary/fdr> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "false discovery rate" ;
+
+                                                    rdfs:domain [ rdf:type owl:Class ;
+                                                                  owl:unionOf ( <http://purl.agrold.org/vocabulary/ModuleTraitCorrelationRecord>
+                                                                                <http://purl.agrold.org/vocabulary/ModuleDEEnrichmentRecord>
+                                                                              )
+                                                                ] .
+
+
+###  http://purl.agrold.org/vocabulary/hasDEEnrichment
+
+<http://purl.agrold.org/vocabulary/hasDEEnrichment> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "has differential expression enrichment" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/CoexpressionModule> ;
+
+                                                    rdfs:range <http://purl.agrold.org/vocabulary/ModuleDEEnrichmentRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/regulationDirection
+
+<http://purl.agrold.org/vocabulary/regulationDirection> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "regulation direction" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ModuleDEEnrichmentRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/overlapCount
+
+<http://purl.agrold.org/vocabulary/overlapCount> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "overlap count" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ModuleDEEnrichmentRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/oddsRatio
+
+<http://purl.agrold.org/vocabulary/oddsRatio> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "odds ratio" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/ModuleDEEnrichmentRecord> .
+
+
+###  http://purl.agrold.org/vocabulary/studySpecificModule
+
+<http://purl.agrold.org/vocabulary/studySpecificModule> rdf:type owl:DatatypeProperty ;
+
+                                                    rdfs:label "study specific module" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/CoexpressionModule> .
+
+
+###  http://purl.agrold.org/vocabulary/dominantBioProject
+
+<http://purl.agrold.org/vocabulary/dominantBioProject> rdf:type owl:ObjectProperty ;
+
+                                                    rdfs:label "dominant bio project" ;
+
+                                                    rdfs:domain <http://purl.agrold.org/vocabulary/CoexpressionModule> .

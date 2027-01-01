@@ -59,6 +59,19 @@ tenor_expression_levels:
   groups_manifest: "data/tenor_expression_levels/tenor_expression_groups_manifest.csv"
   min_median_tpm: 1.0
 
+tenor_wgcna_modules:
+  # Output of the separate Rice_Expression pipeline (WGCNA coexpression
+  # modules + validation on the TENOR sample subset) -- copied here by
+  # hand like tenor_de/tenor_expression_levels above, not fetched or
+  # recomputed by AgroLD_ETL.
+  module_assignment: "data/tenor_wgcna_modules/tenor_wgcna_module_assignment.csv"
+  hub_genes: "data/tenor_wgcna_modules/tenor_wgcna_hub_genes.csv"
+  module_trait_correlations: "data/tenor_wgcna_modules/tenor_wgcna_module_trait_correlations.csv"
+  de_enrichment: "data/tenor_wgcna_modules/tenor_wgcna_de_enrichment.csv"
+  min_abs_bicor: 0.4
+  max_trait_fdr: 0.01
+  max_enrichment_fdr: 0.05
+
 rapdb_msu:
   # RAP-DB's RAP<->MSU gene id cross-reference
   # (https://rapdb.dna.naro.go.jp/download/archive/), dated like oryzabase

@@ -112,6 +112,7 @@ rule all:
         f"{OUTPUT_DIR}/ricenet_gene_neighborhood.ttl",
         f"{OUTPUT_DIR}/tenor_differential_expression.ttl",
         f"{OUTPUT_DIR}/tenor_expression_levels.ttl",
+        f"{OUTPUT_DIR}/tenor_wgcna_modules.ttl",
         expand(f"{OUTPUT_DIR}/planttfdb_{{species}}.ttl", species=PLANTTFDB_SPECIES),
         expand(f"{OUTPUT_DIR}/planttfdb_{{species}}_regulation.ttl", species=PLANTTFDB_SPECIES),
         expand(f"{OUTPUT_DIR}/stringdb_{{species}}.ttl", species=STRINGDB_SPECIES),
@@ -377,6 +378,30 @@ rule tenor_expression_levels:
     shell:
         "python3 riceKB/tenorExpressionLevels.py {input.results} {input.manifest} {output} "
         "--min-median-tpm {params.min_median_tpm}"
+
+
+rule tenor_wgcna_modules:
+    """WGCNA coexpression modules on the TENOR sample subset (module
+    assignment, hub genes, module-trait correlations, DE enrichment),
+    computed by the separate Rice_Expression pipeline. Only records
+    passing the validation script's own significance thresholds below are
+    emitted."""
+    input:
+        module_assignment=config["tenor_wgcna_modules"]["module_assignment"],
+        hub_genes=config["tenor_wgcna_modules"]["hub_genes"],
+        module_trait_correlations=config["tenor_wgcna_modules"]["module_trait_correlations"],
+        de_enrichment=config["tenor_wgcna_modules"]["de_enrichment"],
+    output:
+        temp(f"{OUTPUT_DIR}/tenor_wgcna_modules.raw.ttl"),
+    params:
+        min_abs_bicor=config["tenor_wgcna_modules"]["min_abs_bicor"],
+        max_trait_fdr=config["tenor_wgcna_modules"]["max_trait_fdr"],
+        max_enrichment_fdr=config["tenor_wgcna_modules"]["max_enrichment_fdr"],
+    shell:
+        "python3 riceKB/tenorWgcnaModules.py {input.module_assignment} {input.hub_genes} "
+        "{input.module_trait_correlations} {input.de_enrichment} {output} "
+        "--min-abs-bicor {params.min_abs_bicor} --max-trait-fdr {params.max_trait_fdr} "
+        "--max-enrichment-fdr {params.max_enrichment_fdr}"
 
 
 rule download_planttfdb:

@@ -1,19 +1,28 @@
 # TODO
 
-## Cluster reopening (closed until 2027-01-04): deploy TENOR DE + expression-level graphs
+## Cluster reopening (closed until 2027-01-04): deploy TENOR DE + expression-level + WGCNA graphs
 
 Built, validated (rapper + real Snakemake run) and pushed locally (branch `snakemake`,
-commit `3b5fa5c`), but never run or loaded on the cluster/production Virtuoso, since the
-cluster has been closed since before this work started.
+commit `3b5fa5c` for DE/expression-levels; WGCNA modules added later, see its own commit),
+but never run or loaded on the cluster/production Virtuoso, since the cluster has been
+closed since before this work started.
 
 - [ ] Copy `tenor_de_results.csv` + `tenor_contrasts_manifest.csv` into `data/tenor_de/` on
       the cluster (gitignored, not pulled by `git pull`) -- source: `Rice_Expression/output/`
       on this machine, or regenerate there via `Rice_Expression`'s own Snakefile.
 - [ ] Copy `tenor_expression_by_group.csv` + `tenor_expression_groups_manifest.csv` into
       `data/tenor_expression_levels/` on the cluster, same reason.
+- [ ] Copy `tenor_wgcna_module_assignment.csv`, `tenor_wgcna_hub_genes.csv`,
+      `tenor_wgcna_module_trait_correlations.csv` and `tenor_wgcna_de_enrichment.csv` into
+      `data/tenor_wgcna_modules/` on the cluster, same reason -- source:
+      `Rice_Expression/output/` (produced by `run_wgcna_tenor.R` +
+      `validate_wgcna_tenor.R`).
 - [ ] Run `snakemake --configfile config.yaml -- output/tenor_differential_expression.ttl
-      output/tenor_expression_levels.ttl` (note the `--` before targets).
-- [ ] Load both new graphs into production Virtuoso the usual way
+      output/tenor_expression_levels.ttl output/tenor_wgcna_modules.ttl` (note the `--`
+      before targets). `tenor_wgcna_modules` depends on `tenor_differential_expression`
+      having already been loaded too, since its `ModuleDEEnrichmentRecord`s link to
+      `ExpressionContrast` nodes that rule creates.
+- [ ] Load all three new graphs into production Virtuoso the usual way
       (`bin/prepare_virtuoso_import.py` then `load.sql` via `isql`), alongside whatever
       other pending reload work is already queued.
 
